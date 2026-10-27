@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.test;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -31,6 +32,7 @@ import java.util.function.BooleanSupplier;
  *   3. Share: "amps while moving" vs "amps on the stop". Set HOME_CURRENT_AMPS between them.
  *   4. Fire. "Highest point" shows how far the arm went, "last stage" why each stage ended.
  */
+@Configurable
 @TeleOp(name = "2d. Shooter Test", group = "Test")
 public class ShooterTest extends LinearOpMode {
     public static double JOG_POWER = 0.3;

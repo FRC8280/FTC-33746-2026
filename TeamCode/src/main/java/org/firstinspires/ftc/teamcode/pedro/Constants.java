@@ -23,7 +23,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * Pedro Pathing setup for the drivetrain, Pinpoint odometry, and the Foresight path follower.
  *
  * Every value here comes from a tuner. Run them from the Pedro tuning web page
- * (connect to the robot's Wi-Fi, then open the Robot Controller page) in this order:
+ * (connect to the robot's Wi-Fi, then open http://192.168.43.1:10158) in this order:
  *
  * 1. Mecanum Tuner: paste its output over drivetrainConfig
  * 2. Pinpoint Tuner: paste its output over localizerConfig

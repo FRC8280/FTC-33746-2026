@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -19,6 +20,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * I²C writes are slow, so a new animation is only sent when the pattern changes.
  * If the Prism isn't in the robot configuration, this subsystem does nothing.
  */
+@Configurable
 public class LedSubsystem implements Subsystem {
     /** Robot Configuration name */
     public static final String PRISM = "prism";

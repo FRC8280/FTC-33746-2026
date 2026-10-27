@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
@@ -22,6 +23,7 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *
  * Subclasses pick the alliance, which sets the LED color.
  */
+@Configurable
 public abstract class MainTeleOp extends LinearOpMode {
     /** Right trigger counts as pulled above this... */
     public static double FIRE_TRIGGER_PRESS = 0.5;

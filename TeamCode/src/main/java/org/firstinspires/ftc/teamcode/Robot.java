@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -62,7 +64,8 @@ public class Robot {
     private final Telemetry telemetry;
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance, Pose startPose) {
-        this.telemetry = telemetry;
+        // Everything Robot reports goes to both the Driver Station and the Panels dashboard.
+        this.telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
 
         // Read every motor encoder on a hub in one bulk read per loop instead of one read per call.
         hubs = hardwareMap.getAll(LynxModule.class);

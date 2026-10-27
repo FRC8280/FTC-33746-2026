@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -25,6 +26,7 @@ import java.util.function.DoubleSupplier;
  * drive motor encoders are not used for localization. They are still read here for telemetry,
  * which is handy for spotting a dead wheel or a loose encoder cable.
  */
+@Configurable
 public class DriveSubsystem implements Subsystem {
     /**
      * true = pushing the stick forward drives the robot in the "driver forward" direction,

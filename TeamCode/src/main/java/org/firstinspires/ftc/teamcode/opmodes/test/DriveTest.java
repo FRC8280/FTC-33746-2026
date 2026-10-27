@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.test;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.localization.Localizer;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -25,6 +26,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
  * Then, robot on the floor, push it by hand: forward = x goes up, left = y goes up,
  * counter-clockwise = heading goes up. If not, the Pinpoint Tuner will sort out the pod directions.
  */
+@Configurable
 @TeleOp(name = "2a. Drive Test", group = "Test")
 public class DriveTest extends LinearOpMode {
     public static double WHEEL_TEST_POWER = 0.3;

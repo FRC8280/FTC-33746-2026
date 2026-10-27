@@ -5,6 +5,7 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.behaviors.ConflictBehavior;
@@ -49,6 +50,7 @@ import java.util.function.DoubleSupplier;
  * Sign convention: positive power = launch. The Everybot used catapult1 REVERSE / catapult2
  * FORWARD with -1 to launch; the directions are flipped here so +1 launches.
  */
+@Configurable
 public class ShooterSubsystem implements Subsystem {
     // Robot Configuration names
     public static final String CATAPULT_1 = "catapult1";

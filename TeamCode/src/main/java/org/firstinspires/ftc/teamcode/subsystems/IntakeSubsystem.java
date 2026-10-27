@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -26,6 +27,7 @@ import java.util.function.DoubleSupplier;
  * The roller and the extraction bar are separate requirements. If both used {@code this},
  * pressing the bumper to drop the bar would interrupt the trigger command that runs the roller.
  */
+@Configurable
 public class IntakeSubsystem implements Subsystem {
     // Robot Configuration names
     public static final String INTAKE_MOTOR = "intake";

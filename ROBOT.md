@@ -7,6 +7,8 @@ Built on the [Pedro Pathing Quickstart](https://github.com/Pedro-Pathing/Quickst
 | Pedro Pathing (`revhub`, `tuning`) | 3.0.2 / 1.0.1 | Path following, Pinpoint localizer, tuning web page |
 | Ivy (`com.pedropathing.ivy:core` + `:pedro`) | 1.1.1 | Command scheduler. **1.1.x is the Pedro 3 build.** The old `com.pedropathing:ivy:1.0.0` only works with Pedro 2 |
 | TurtleTracerLib | v3.0.4 (JitPack) | Loads `.turt` files and runs event markers in Turtle Tracer exports |
+| Sloth (`dev.frozenmilk.sinister:Sloth`) + Load plugin | 0.3.2 | Fast deploys. Pedro's tuning library already depends on it |
+| Panels, Sloth build (`com.bylazar.sloth:fullpanels`) | 0.3.2+1.0.13 | Dashboard: telemetry, graphs, live-editable values |
 
 ## Code layout (`TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`)
 
@@ -62,6 +64,30 @@ what to check written at the top of its file and shown on screen.
 
 Numbers found in a test only last for that run. Copy them into the code when they're right.
 
+## Panels and Sloth
+
+**Panels** is a web dashboard: with the laptop on the robot's Wi-Fi, open <http://192.168.43.1:8001>.
+- Everything `Robot` puts in telemetry (TeleOp and Auto) shows there as well as on the Driver Station.
+  The test OpModes only use the Driver Station.
+- **Configurables:** every tuning value in `IntakeSubsystem`, `ShooterSubsystem`, `LedSubsystem`, `DriveSubsystem`,
+  `MainTeleOp`, the Drive Test, and the Shooter Test can be changed live from Panels while an OpMode runs,
+  for example `LAUNCH_TICKS`, `EXTRACTOR_FILTER`, `HOME_CURRENT_AMPS`, `FIRE_TRIGGER_RELEASE`.
+  **Changes made in Panels are lost when the app restarts.** Copy the good values into the code.
+  (These are the classes marked `@Configurable`. `pedro/Constants` isn't: paste tuner output there instead.)
+
+**Sloth** makes deploys take seconds instead of reinstalling the whole app. It also has to be set up for Panels
+to work in this project, because Pedro's tuning library already uses Sloth. That's why this uses the Sloth build of
+Panels: don't swap it for the regular `com.bylazar:fullpanels`. One-time setup in Android Studio:
+1. Deploy once the normal way (the green Run button), after syncing Gradle.
+2. *Run → Edit Configurations → + → Gradle*, task `deploySloth`. Save.
+3. Edit the normal **TeamCode** run configuration: under *Before launch*, add a Gradle task `removeSlothRemote`
+   (Gradle project `:TeamCode`) and move it to the top. Save.
+4. From now on, use the `deploySloth` configuration for code changes, and the normal TeamCode one when you
+   change Gradle files, add libraries, or something seems stuck.
+
+Sloth only hot-reloads code in `TeamCode`. If uploads ever stop taking effect, deploy with the normal TeamCode
+configuration (which runs `removeSlothRemote` first). Sloth's README has the details and screenshots.
+
 ## Driver controls (gamepad 1)
 
 | Input | Action |
@@ -104,7 +130,7 @@ Tuning, all in `ShooterSubsystem`:
 
 ## Tuning the drive for autonomous
 
-1. Connect to the robot's Wi-Fi and open the Pedro tuning page from the Robot Controller web interface.
+1. Connect to the robot's Wi-Fi and open the Pedro tuning page at <http://192.168.43.1:10158> (Control Hub address).
 2. Run the tuners in order. Each one prints code to paste into `pedro/Constants.java`:
    1. **Mecanum Tuner**: motor names and directions (`drivetrainConfig`)
    2. **Pinpoint Tuner**: pod directions and offsets (`localizerConfig`)
