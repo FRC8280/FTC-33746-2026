@@ -116,7 +116,10 @@ Keep the robot still while it initializes: the Pinpoint recalibrates its IMU at 
    To add actions before or after the paths, wrap the export:
    `sequential(new BlueClosePaths(...).command(), robot.shooter.fire())`.
    This is safe to mix with `fire` markers. `TurtleTracerAuto` runs the routine without reserving any subsystem,
-   and `fire()` ignores a second shot while one is in progress. A shot right at the start waits for homing.
+   and `fire()` skips a shot if another one is already in progress. Shots at the very start wait for homing,
+   both `robot.shooter.fire()` in the routine and `fire` markers.
+   Each `fire` marker is one shot: a marker that comes while another marker's shot is running waits for it to finish.
+   A marker that comes while the routine's own `robot.shooter.fire()` is mid-shot is skipped, so don't overlap the two.
 
    The auto's init screen lists every registered marker name. A marker whose name isn't on that list does nothing.
 

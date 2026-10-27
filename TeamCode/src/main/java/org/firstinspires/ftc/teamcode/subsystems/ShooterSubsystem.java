@@ -6,6 +6,7 @@ import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.behaviors.ConflictBehavior;
 import com.pedropathing.ivy.behaviors.EndCondition;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -154,17 +155,23 @@ public class ShooterSubsystem implements Subsystem {
     // ---------------------------------------------------------------- commands
 
     /**
-     * One shot: launch, retract, hold. Waits for homing to finish, and does nothing if
-     * homing failed or a shot is already in progress, so a second pull or a second
-     * "fire" marker is harmless.
+     * One shot: launch, retract, hold. Does nothing if homing failed or a shot is already
+     * in progress, so a second trigger pull is harmless.
+     *
+     * Scheduled on its own (TeleOp), it is ignored while the shooter is busy, homing included:
+     * CANCEL means "if the shooter is busy, don't start this one". Used inside an auto routine,
+     * it waits for homing to finish first.
      */
     public Command fire() {
+        return shot().setConflictBehavior(ConflictBehavior.CANCEL);
+    }
+
+    private CommandBuilder shot() {
         return sequential(
                 waitUntil(() -> state != State.HOMING),
                 conditional(this::isReady,
                         sequential(launch(), retract()),
-                        instant(() -> {}))
-        ).setConflictBehavior(ConflictBehavior.CANCEL);
+                        instant(() -> {})));
     }
 
     /** Drive down gently until the arm is on the bottom stop, then zero the encoders there. */
@@ -242,7 +249,10 @@ public class ShooterSubsystem implements Subsystem {
     @Override
     public void registerNamedCommands() {
         // Named commands are plain Runnables, so this one hands the shot to the Ivy scheduler.
-        NamedCommands.registerCommand("fire", () -> fire().schedule());
+        // QUEUE, not CANCEL: a marker that fires while the arm is homing or mid-shot waits its
+        // turn instead of being dropped. Each "fire" marker is one shot.
+        NamedCommands.registerCommand("fire",
+                () -> shot().setConflictBehavior(ConflictBehavior.QUEUE).schedule());
     }
 
     @Override

@@ -30,8 +30,8 @@ import java.util.List;
 public class Robot {
     /**
      * Where the last Auto ended, waiting for the next TeleOp. Static fields live until the
-     * Robot Controller app restarts, so TeleOp clears it once used: a second TeleOp run must
-     * not start from where the first one ended.
+     * Robot Controller app restarts, so TeleOp clears it once it has started: a second
+     * TeleOp run must not start from where the first one ended.
      */
     private static Pose autoEndPose = null;
 
@@ -39,11 +39,17 @@ public class Robot {
         autoEndPose = pose;
     }
 
-    /** The pose Auto ended at (then forgets it), or (0, 0, 0) if TeleOp wasn't started right after an Auto. */
-    public static Pose takeAutoEndPose() {
-        Pose pose = autoEndPose != null ? autoEndPose : Pose.zero();
+    /** The pose the last Auto ended at, or (0, 0, 0) if there is none. Doesn't clear it. */
+    public static Pose autoEndPose() {
+        return autoEndPose != null ? autoEndPose : Pose.zero();
+    }
+
+    /**
+     * Call after START, not in init, so re-initializing TeleOp (INIT, stop, INIT again)
+     * still gets the Auto's pose.
+     */
+    public static void clearAutoEndPose() {
         autoEndPose = null;
-        return pose;
     }
 
     public final DriveSubsystem drive;

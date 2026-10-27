@@ -30,7 +30,7 @@ public abstract class MainTeleOp extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
-        Robot robot = new Robot(hardwareMap, telemetry, alliance(), Robot.takeAutoEndPose());
+        Robot robot = new Robot(hardwareMap, telemetry, alliance(), Robot.autoEndPose());
 
         // Every driver control, in one place.
         GamepadControls controls = new GamepadControls()
@@ -55,6 +55,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         waitForStart();
         if (isStopRequested()) return;
 
+        Robot.clearAutoEndPose();
         robot.start();
         controls.schedule();
 
