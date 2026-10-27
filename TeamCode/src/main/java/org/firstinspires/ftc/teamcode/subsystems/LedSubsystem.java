@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 public class LedSubsystem implements Subsystem {
     public static int BRIGHTNESS = 60;
 
-    public enum Pattern { OFF, ALLIANCE, INTAKING, EXTRACTOR_DOWN, FIRING }
+    public enum Pattern { OFF, ALLIANCE, INTAKING, EXTRACTOR_DOWN, FILTERING, FIRING }
 
     private static final Color K9_ORANGE = new Color(255, 80, 0);
 
@@ -53,6 +53,8 @@ public class LedSubsystem implements Subsystem {
                 return new PrismAnimations.Pulse(Color.GREEN, Color.TRANSPARENT, 600);
             case EXTRACTOR_DOWN:
                 return new PrismAnimations.Solid(Color.YELLOW);
+            case FILTERING:
+                return new PrismAnimations.Solid(Color.PURPLE);
             case FIRING:
                 return new PrismAnimations.Blink(K9_ORANGE, Color.TRANSPARENT, 200);
             case ALLIANCE:

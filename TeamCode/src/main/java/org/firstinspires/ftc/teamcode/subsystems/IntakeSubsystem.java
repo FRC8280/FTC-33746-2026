@@ -18,6 +18,11 @@ import java.util.function.DoubleSupplier;
 /**
  * One intake motor plus two servos that drop the flower extraction bar.
  *
+ * The bar has three positions:
+ *   UP      retracted
+ *   DOWN    picks up everything
+ *   FILTER  picks up the smaller pollen and lets the larger nectar pass
+ *
  * The roller and the extraction bar are separate requirements. If both used {@code this},
  * pressing the bumper to drop the bar would interrupt the trigger command that runs the roller.
  */
@@ -29,6 +34,10 @@ public class IntakeSubsystem implements Subsystem {
     // Servo positions. Tune these with the robot on blocks so the bar can't hit anything.
     public static double EXTRACTOR_UP = 0.15;
     public static double EXTRACTOR_DOWN = 0.65;
+    /** Placeholder: set it where pollen gets picked up and nectar doesn't. */
+    public static double EXTRACTOR_FILTER = 0.45;
+
+    public enum Extractor { UP, DOWN, FILTER }
 
     /** Requirement for commands that drive the roller motor. */
     public final Object roller = new Object();
@@ -37,7 +46,7 @@ public class IntakeSubsystem implements Subsystem {
 
     private final DcMotorEx intakeMotor;
     private final Servo extractorLeft, extractorRight;
-    private boolean extractorDown = false;
+    private Extractor extractorPosition = Extractor.UP;
 
     public IntakeSubsystem(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
@@ -62,21 +71,33 @@ public class IntakeSubsystem implements Subsystem {
         return Math.abs(intakeMotor.getPower()) > TRIGGER_DEADBAND;
     }
 
-    public void setExtractorDown(boolean down) {
-        extractorDown = down;
-        double position = down ? EXTRACTOR_DOWN : EXTRACTOR_UP;
-        extractorLeft.setPosition(position);
-        extractorRight.setPosition(position);
+    public void setExtractor(Extractor position) {
+        extractorPosition = position;
+        double servoPosition;
+        switch (position) {
+            case DOWN:
+                servoPosition = EXTRACTOR_DOWN;
+                break;
+            case FILTER:
+                servoPosition = EXTRACTOR_FILTER;
+                break;
+            case UP:
+            default:
+                servoPosition = EXTRACTOR_UP;
+                break;
+        }
+        extractorLeft.setPosition(servoPosition);
+        extractorRight.setPosition(servoPosition);
     }
 
-    public boolean isExtractorDown() {
-        return extractorDown;
+    public Extractor extractorPosition() {
+        return extractorPosition;
     }
 
     // Servos are not moved in init; the bar goes to UP when the match starts.
     @Override
     public void start() {
-        setExtractorDown(false);
+        setExtractor(Extractor.UP);
     }
 
     @Override
@@ -100,16 +121,20 @@ public class IntakeSubsystem implements Subsystem {
         return instant(() -> setRollerPower(power)).requiring(roller);
     }
 
+    /** Left bumper: UP goes to DOWN; DOWN or FILTER goes back UP. */
     public Command toggleExtractor() {
-        return instant(() -> setExtractorDown(!extractorDown)).requiring(extractor);
+        return instant(() -> setExtractor(extractorPosition == Extractor.UP ? Extractor.DOWN : Extractor.UP))
+                .requiring(extractor);
     }
 
-    public Command extractorDown() {
-        return instant(() -> setExtractorDown(true)).requiring(extractor);
+    /** A button: FILTER goes back UP; UP or DOWN goes to FILTER. */
+    public Command toggleFilter() {
+        return instant(() -> setExtractor(extractorPosition == Extractor.FILTER ? Extractor.UP : Extractor.FILTER))
+                .requiring(extractor);
     }
 
-    public Command extractorUp() {
-        return instant(() -> setExtractorDown(false)).requiring(extractor);
+    public Command extractorTo(Extractor position) {
+        return instant(() -> setExtractor(position)).requiring(extractor);
     }
 
     @Override
@@ -117,14 +142,15 @@ public class IntakeSubsystem implements Subsystem {
         NamedCommands.registerCommand("intakeOn", () -> setRollerPower(AUTO_INTAKE_POWER));
         NamedCommands.registerCommand("intakeOff", () -> setRollerPower(0));
         NamedCommands.registerCommand("intakeReverse", () -> setRollerPower(REVERSE_POWER));
-        NamedCommands.registerCommand("extractorDown", () -> setExtractorDown(true));
-        NamedCommands.registerCommand("extractorUp", () -> setExtractorDown(false));
+        NamedCommands.registerCommand("extractorDown", () -> setExtractor(Extractor.DOWN));
+        NamedCommands.registerCommand("extractorFilter", () -> setExtractor(Extractor.FILTER));
+        NamedCommands.registerCommand("extractorUp", () -> setExtractor(Extractor.UP));
     }
 
     @Override
     public void telemetry(Telemetry telemetry) {
         telemetry.addData("Intake", "power %.2f  velocity %.0f t/s  ticks %d",
                 intakeMotor.getPower(), intakeMotor.getVelocity(), intakeMotor.getCurrentPosition());
-        telemetry.addData("Extractor", extractorDown ? "DOWN" : "UP");
+        telemetry.addData("Extractor", extractorPosition);
     }
 }

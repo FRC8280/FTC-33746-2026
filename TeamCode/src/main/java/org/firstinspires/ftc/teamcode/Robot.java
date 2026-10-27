@@ -112,7 +112,8 @@ public class Robot {
     /** What the LEDs should show, most important first. */
     private LedSubsystem.Pattern statusPattern() {
         if (!shooter.isReady()) return LedSubsystem.Pattern.FIRING;
-        if (intake.isExtractorDown()) return LedSubsystem.Pattern.EXTRACTOR_DOWN;
+        if (intake.extractorPosition() == IntakeSubsystem.Extractor.FILTER) return LedSubsystem.Pattern.FILTERING;
+        if (intake.extractorPosition() == IntakeSubsystem.Extractor.DOWN) return LedSubsystem.Pattern.EXTRACTOR_DOWN;
         if (intake.isRunning()) return LedSubsystem.Pattern.INTAKING;
         return LedSubsystem.Pattern.ALLIANCE;
     }

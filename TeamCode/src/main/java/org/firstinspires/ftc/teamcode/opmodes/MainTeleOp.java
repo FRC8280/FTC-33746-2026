@@ -14,7 +14,8 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Left stick          drive / strafe
  *   Right stick X       turn
  *   Left trigger        intake (harder press = faster)
- *   Left bumper         drop / raise the flower extraction bar
+ *   Left bumper         bar up: drop it to DOWN.  Bar down or at FILTER: retract it
+ *   A                   bar to FILTER (pollen only).  Bar at FILTER: retract it
  *   Right trigger       fire the catapult (one shot per pull)
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
  *   Share               re-home the catapult
@@ -43,6 +44,8 @@ public abstract class MainTeleOp extends LinearOpMode {
                 .whileActive(robot.intake.triggerControl(() -> gamepad1.left_trigger))
                 // Left bumper: drop / raise the flower extraction bar.
                 .onPress(() -> gamepad1.left_bumper, robot.intake::toggleExtractor)
+                // A: bar to FILTER (picks up pollen, lets nectar pass). A again or left bumper retracts it.
+                .onPress(() -> gamepad1.a, robot.intake::toggleFilter)
                 // Right trigger: fire the catapult, one shot per pull.
                 .onPress(() -> gamepad1.right_trigger > FIRE_TRIGGER_THRESHOLD, robot.shooter::fire)
                 // Options: set "driver forward" to where the robot faces now (field-centric only).

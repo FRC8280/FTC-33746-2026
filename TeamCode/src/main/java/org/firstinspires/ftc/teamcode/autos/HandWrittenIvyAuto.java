@@ -12,6 +12,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
 /**
@@ -42,11 +43,11 @@ public class HandWrittenIvyAuto extends TurtleTracerAuto {
                 parallel(
                         robot.drive.follow(driveBack),
                         sequential(
-                                robot.intake.extractorDown(),
+                                robot.intake.extractorTo(IntakeSubsystem.Extractor.DOWN),
                                 robot.intake.run(1.0),
                                 waitMs(1500),
                                 robot.intake.run(0),
-                                robot.intake.extractorUp()
+                                robot.intake.extractorTo(IntakeSubsystem.Extractor.UP)
                         )
                 )
         );

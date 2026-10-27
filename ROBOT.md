@@ -34,7 +34,7 @@ vision/LimelightCamera.java   Limelight 3A AprilTag reader (test OpMode only for
 | Motor | `leftFront`, `rightFront`, `leftBack`, `rightBack` | Drive. Directions are set by the Mecanum Tuner |
 | Motor | `intake` | Positive power pulls game pieces in |
 | Motor | `catapult1`, `catapult2` | Positive power launches |
-| Servo | `extractorLeft`, `extractorRight` | Right one is reversed in code |
+| Servo | `extractorLeft`, `extractorRight` | Right one is reversed in code. Three positions: `EXTRACTOR_UP`, `EXTRACTOR_DOWN`, `EXTRACTOR_FILTER` in `IntakeSubsystem` |
 | I²C | `pinpoint` | goBILDA Pinpoint Odometry Computer |
 | I²C | `prism` | "goBILDA® Prism RGB LED Driver" (optional: the code runs without it) |
 | Ethernet | `limelight` | Limelight 3A |
@@ -49,7 +49,8 @@ for every stage of a shot.
 |---|---|
 | Left stick / right stick X | Drive, strafe / turn |
 | Left trigger | Intake (analog) |
-| Left bumper | Toggle the flower extraction bar |
+| Left bumper | Bar up: drop it to DOWN. Bar at DOWN or FILTER: retract it |
+| A | Bar to FILTER (picks up the smaller pollen, lets the larger nectar pass). Bar at FILTER: retract it. Works from DOWN too |
 | Right trigger | Fire the catapult (launch, retract, hold). One shot per pull: release before firing again |
 | Options | Field-centric only: make "forward" the way the robot faces now |
 | Share | Re-home the catapult |
@@ -59,7 +60,7 @@ A control already held when START is pressed is ignored until it is released and
 Field-centric (`DriveSubsystem.FIELD_CENTRIC = true`): "forward" starts as the way the robot faced at START.
 After an Auto the robot may not be facing away from the driver, so point it away and press Options once.
 
-LEDs: alliance color = idle, green pulse = intaking, yellow = bar down,
+LEDs: alliance color = idle, green pulse = intaking, yellow = bar down, purple = bar at FILTER,
 orange blink = catapult busy (shooting or homing) **or not homed**. Steady orange blink with nothing happening means homing failed; press Share.
 
 ### Catapult
@@ -130,7 +131,7 @@ Type these exactly as marker names in Turtle Tracer. They are registered before 
 | Marker | Does |
 |---|---|
 | `intakeOn` / `intakeOff` / `intakeReverse` | Intake roller |
-| `extractorDown` / `extractorUp` | Flower extraction bar |
+| `extractorDown` / `extractorFilter` / `extractorUp` | Flower extraction bar to DOWN, FILTER (pollen only), or UP |
 | `fire` | One full catapult shot |
 
 To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subsystem's `registerNamedCommands()`.
