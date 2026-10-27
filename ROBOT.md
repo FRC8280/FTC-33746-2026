@@ -40,7 +40,8 @@ vision/LimelightCamera.java   Limelight 3A AprilTag reader (test OpMode only for
 | Ethernet | `limelight` | Limelight 3A |
 
 Every motor has an encoder. Drive encoders are shown in telemetry (Pedro uses the Pinpoint for position).
-The intake runs `RUN_USING_ENCODER` so it holds speed under load. The catapult uses its encoders to know when the throw is done.
+The intake runs `RUN_USING_ENCODER` so it holds speed under load. The catapult uses its encoders (and motor current while homing)
+for every stage of a shot.
 
 ## Driver controls (gamepad 1)
 
@@ -50,14 +51,36 @@ The intake runs `RUN_USING_ENCODER` so it holds speed under load. The catapult u
 | Left trigger | Intake (analog) |
 | Left bumper | Toggle the flower extraction bar |
 | Right trigger | Fire the catapult (launch, retract, hold). One shot per pull: release before firing again |
-| Options | Reset heading (when `DriveSubsystem.FIELD_CENTRIC = true`) |
+| Options | Field-centric only: make "forward" the way the robot faces now |
+| Share | Re-home the catapult |
 
-LEDs: alliance color = idle, green pulse = intaking, yellow = bar down, orange blink = firing.
+A control already held when START is pressed is ignored until it is released and pressed again.
 
-**The catapult arm must be fully down when you press START**, because that is when its encoders are zeroed.
-If it's up during init, push it down by hand before pressing START. No restart is needed.
-Tune `LAUNCH_TICKS` and `HOME_TICKS` in `ShooterSubsystem`: start TeleOp with the arm down, then move the arm by hand
-(the hold power is small) and read the catapult ticks in telemetry.
+Field-centric (`DriveSubsystem.FIELD_CENTRIC = true`): "forward" starts as the way the robot faced at START.
+After an Auto the robot may not be facing away from the driver, so point it away and press Options once.
+
+LEDs: alliance color = idle, green pulse = intaking, yellow = bar down,
+orange blink = catapult busy (shooting or homing) **or not homed**. Steady orange blink with nothing happening means homing failed; press Share.
+
+### Catapult
+
+At START the catapult **homes itself**: it drives the arm down slowly until the arm is pressing on its bottom stop,
+then zeros the encoders there. The stop is detected when either motor's current passes `HOME_CURRENT_AMPS`
+or the encoders stop moving. If neither happens within `HOME_TIMEOUT_MS`, it doesn't zero, refuses to fire,
+and telemetry shows `NOT HOMED`.
+
+Each shot: full power up to `LAUNCH_TICKS`, fast retract, slow retract for the last `SLOWDOWN_TICKS`, then hold.
+Every stage also stops as soon as the encoders show the arm has stalled (powered but not moving),
+so a jam or a target past the hard stop can't hold the motors at full power. "Catapult last stage" in telemetry
+says why the last stage ended: `TARGET`, `STALLED`, or `TIMEOUT`.
+
+The arm position is whichever encoder reads further up, so one loose encoder cable doesn't cause an over-throw.
+Telemetry warns when the two encoders disagree.
+
+Tuning, all in `ShooterSubsystem`:
+- `LAUNCH_TICKS`, `SLOWDOWN_TICKS`, `HOME_TICKS`: run TeleOp, move the arm by hand (the hold power is small), and read the ticks.
+- `HOME_CURRENT_AMPS`: press Share and watch "Catapult amps" while it homes. Set it between the free-moving and pressing-on-the-stop values.
+- `STALL_VELOCITY`, `STALL_TIME_MS`: if shots end early with `STALLED`, lower `STALL_VELOCITY` or raise `STALL_TIME_MS`.
 
 ## Tuning the drive for autonomous
 
@@ -92,6 +115,10 @@ Keep the robot still while it initializes: the Pinpoint recalibrates its IMU at 
 
    To add actions before or after the paths, wrap the export:
    `sequential(new BlueClosePaths(...).command(), robot.shooter.fire())`.
+   This is safe to mix with `fire` markers. `TurtleTracerAuto` runs the routine without reserving any subsystem,
+   and `fire()` ignores a second shot while one is in progress. A shot right at the start waits for homing.
+
+   The auto's init screen lists every registered marker name. A marker whose name isn't on that list does nothing.
 
 ### Event marker names
 

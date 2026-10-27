@@ -59,6 +59,10 @@ public class GamepadControls {
 
     /** Start every control. Call once, after START. */
     public void schedule() {
+        // A button already held at START is not a press: it has to be released and pressed again.
+        for (Binding binding : bindings) {
+            binding.wasPressed = binding.button.getAsBoolean();
+        }
         for (Command command : continuous) {
             Scheduler.schedule(command);
         }

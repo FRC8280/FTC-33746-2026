@@ -2,7 +2,9 @@ package org.firstinspires.ftc.teamcode.autos;
 
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.turtletracerlib.pathing.NamedCommands;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
@@ -42,12 +44,13 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
-        robot = new Robot(hardwareMap, telemetry, alliance(), Robot.lastPose);
+        // The routine sets the real start pose (Turtle Tracer exports do it in their constructor).
+        robot = new Robot(hardwareMap, telemetry, alliance(), Pose.zero());
         robot.registerNamedCommands();
 
         Command routine;
         try {
-            routine = routine(robot);
+            routine = withoutRequirements(routine(robot));
         } catch (Exception e) {
             // Usually a missing .turt file in TeamCode/src/main/assets/AutoPaths/
             telemetry.addLine("Could not build the auto:");
@@ -57,11 +60,15 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
             return;
         }
 
+        // A marker name that doesn't match one of these silently does nothing, so list them.
+        String markerNames = String.join(", ", NamedCommands.getAllCommandNames());
+
         // Keep odometry running during init so you can check the start pose before the match.
         while (opModeInInit()) {
             robot.clearBulkCache();
             robot.drive.periodic();
-            telemetry.addLine("Ready. Push the catapult arm DOWN before START (encoders zero at START).");
+            telemetry.addLine("Ready. The catapult homes itself at START.");
+            telemetry.addData("Marker names", markerNames);
             robot.drive.telemetry(telemetry);
             telemetry.update();
         }
@@ -78,8 +85,25 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
                 robot.telemetry();
             }
         } finally {
+            Robot.saveAutoEndPose(robot.drive.pose());
             Scheduler.reset();
             robot.stop();
         }
+    }
+
+    /**
+     * Ivy gives a group every requirement of every command inside it, for the group's whole run.
+     * Scheduled directly, an auto that fires the catapult at the end would hold the shooter from
+     * the first second, and every "fire" marker before then would be rejected.
+     *
+     * This runs the same routine but reserves nothing at the top level. The commands
+     * inside still work the same; fire() itself ignores a second shot while one is in progress.
+     */
+    private static Command withoutRequirements(Command routine) {
+        return Command.build()
+                .setStart(routine::start)
+                .setExecute(routine::execute)
+                .setDone(routine::done)
+                .setEnd(routine::end);
     }
 }

@@ -4,6 +4,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.GamepadControls;
 
@@ -15,7 +16,8 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Left trigger        intake (harder press = faster)
  *   Left bumper         drop / raise the flower extraction bar
  *   Right trigger       fire the catapult (one shot per pull)
- *   Options             reset heading (field-centric only)
+ *   Options             set field-centric "forward" to where the robot faces (field-centric only)
+ *   Share               re-home the catapult
  *
  * Subclasses pick the alliance, which sets the LED color.
  */
@@ -28,7 +30,7 @@ public abstract class MainTeleOp extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
-        Robot robot = new Robot(hardwareMap, telemetry, alliance(), Robot.lastPose);
+        Robot robot = new Robot(hardwareMap, telemetry, alliance(), Robot.takeAutoEndPose());
 
         // Every driver control, in one place.
         GamepadControls controls = new GamepadControls()
@@ -43,10 +45,12 @@ public abstract class MainTeleOp extends LinearOpMode {
                 .onPress(() -> gamepad1.left_bumper, robot.intake::toggleExtractor)
                 // Right trigger: fire the catapult, one shot per pull.
                 .onPress(() -> gamepad1.right_trigger > FIRE_TRIGGER_THRESHOLD, robot.shooter::fire)
-                // Options: reset heading (field-centric only).
-                .onPress(() -> gamepad1.options, robot.drive::resetHeading);
+                // Options: set "driver forward" to where the robot faces now (field-centric only).
+                .onPress(() -> DriveSubsystem.FIELD_CENTRIC && gamepad1.options, robot.drive::setDriverForward)
+                // Share: re-home the catapult (drives the arm down to its stop and re-zeros).
+                .onPress(() -> gamepad1.share, robot.shooter::home);
 
-        telemetry.addLine("Ready. Push the catapult arm DOWN before START (encoders zero at START).");
+        telemetry.addLine("Ready. The catapult homes itself at START.");
         telemetry.update();
         waitForStart();
         if (isStopRequested()) return;
