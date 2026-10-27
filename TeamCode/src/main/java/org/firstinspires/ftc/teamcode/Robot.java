@@ -1,0 +1,112 @@
+package org.firstinspires.ftc.teamcode;
+
+import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.turtletracerlib.pathing.NamedCommands;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.LedSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.Subsystem;
+import org.firstinspires.ftc.teamcode.util.Alliance;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Builds every subsystem and runs the parts of the loop that are the same in TeleOp and Auto.
+ *
+ * Every OpMode loop should do, in this order:
+ * <pre>
+ * robot.clearBulkCache();
+ * Scheduler.execute();   // commands set motor powers
+ * robot.periodic();      // follower.update(), LEDs
+ * robot.telemetry();
+ * </pre>
+ */
+public class Robot {
+    /** Where Auto ended, so TeleOp starts with the right pose. */
+    public static Pose lastPose = Pose.zero();
+
+    public final DriveSubsystem drive;
+    public final IntakeSubsystem intake;
+    public final ShooterSubsystem shooter;
+    public final LedSubsystem leds;
+
+    private final List<Subsystem> subsystems;
+    private final List<LynxModule> hubs;
+    private final Telemetry telemetry;
+
+    public Robot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance, Pose startPose) {
+        this.telemetry = telemetry;
+
+        // Read every motor encoder on a hub in one bulk read per loop instead of one read per call.
+        hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
+        drive = new DriveSubsystem(hardwareMap, startPose);
+        intake = new IntakeSubsystem(hardwareMap);
+        shooter = new ShooterSubsystem(hardwareMap);
+        leds = new LedSubsystem(hardwareMap, alliance);
+        subsystems = Arrays.asList(drive, intake, shooter, leds);
+    }
+
+    /**
+     * Register every subsystem's Turtle Tracer named commands. Call this BEFORE building an
+     * exported auto: the export looks the names up in its constructor.
+     */
+    public void registerNamedCommands() {
+        // NamedCommands is static and outlives the OpMode, so drop the last OpMode's commands
+        // (they point at old hardware objects).
+        NamedCommands.clearAllCommands();
+        for (Subsystem subsystem : subsystems) {
+            subsystem.registerNamedCommands();
+        }
+    }
+
+    public void clearBulkCache() {
+        for (LynxModule hub : hubs) {
+            hub.clearBulkCache();
+        }
+    }
+
+    public void start() {
+        for (Subsystem subsystem : subsystems) {
+            subsystem.start();
+        }
+    }
+
+    public void periodic() {
+        for (Subsystem subsystem : subsystems) {
+            subsystem.periodic();
+        }
+        leds.show(statusPattern());
+    }
+
+    /** What the LEDs should show, most important first. */
+    private LedSubsystem.Pattern statusPattern() {
+        if (!shooter.isReady()) return LedSubsystem.Pattern.FIRING;
+        if (intake.isExtractorDown()) return LedSubsystem.Pattern.EXTRACTOR_DOWN;
+        if (intake.isRunning()) return LedSubsystem.Pattern.INTAKING;
+        return LedSubsystem.Pattern.ALLIANCE;
+    }
+
+    public void stop() {
+        lastPose = drive.pose();
+        for (Subsystem subsystem : subsystems) {
+            subsystem.stop();
+        }
+    }
+
+    public void telemetry() {
+        for (Subsystem subsystem : subsystems) {
+            subsystem.telemetry(telemetry);
+        }
+        telemetry.update();
+    }
+}

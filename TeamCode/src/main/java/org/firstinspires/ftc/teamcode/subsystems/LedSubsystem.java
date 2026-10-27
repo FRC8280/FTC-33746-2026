@@ -1,0 +1,78 @@
+package org.firstinspires.ftc.teamcode.subsystems;
+
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.prism.Color;
+import org.firstinspires.ftc.teamcode.prism.GoBildaPrismDriver;
+import org.firstinspires.ftc.teamcode.prism.GoBildaPrismDriver.LayerHeight;
+import org.firstinspires.ftc.teamcode.prism.PrismAnimations;
+import org.firstinspires.ftc.teamcode.util.Alliance;
+
+/**
+ * goBILDA Prism RGB LED driver (I²C), configured as "prism" with the
+ * "goBILDA® Prism RGB LED Driver" device type.
+ *
+ * The driver files in the prism package are goBILDA's official FTC driver (MIT license),
+ * copied from goBILDA-Official/FtcRobotController-Add-Prism.
+ *
+ * I²C writes are slow, so a new animation is only sent when the pattern changes.
+ * If the Prism isn't in the robot configuration, this subsystem does nothing.
+ */
+public class LedSubsystem implements Subsystem {
+    public static int BRIGHTNESS = 60;
+
+    public enum Pattern { OFF, ALLIANCE, INTAKING, EXTRACTOR_DOWN, FIRING }
+
+    private static final Color K9_ORANGE = new Color(255, 80, 0);
+
+    private final GoBildaPrismDriver prism;
+    private final Alliance alliance;
+    private Pattern current = null;
+
+    public LedSubsystem(HardwareMap hardwareMap, Alliance alliance) {
+        this.prism = hardwareMap.tryGet(GoBildaPrismDriver.class, "prism");
+        this.alliance = alliance;
+    }
+
+    public void show(Pattern pattern) {
+        if (prism == null || pattern == current) return;
+        current = pattern;
+        if (pattern == Pattern.OFF) {
+            prism.clearAllAnimations();
+            return;
+        }
+        PrismAnimations.AnimationBase animation = animationFor(pattern);
+        animation.setBrightness(BRIGHTNESS);
+        prism.insertAndUpdateAnimation(LayerHeight.LAYER_0, animation);
+    }
+
+    private PrismAnimations.AnimationBase animationFor(Pattern pattern) {
+        switch (pattern) {
+            case INTAKING:
+                return new PrismAnimations.Pulse(Color.GREEN, Color.TRANSPARENT, 600);
+            case EXTRACTOR_DOWN:
+                return new PrismAnimations.Solid(Color.YELLOW);
+            case FIRING:
+                return new PrismAnimations.Blink(K9_ORANGE, Color.TRANSPARENT, 200);
+            case ALLIANCE:
+            default:
+                return new PrismAnimations.Solid(alliance == Alliance.RED ? Color.RED : Color.BLUE);
+        }
+    }
+
+    @Override
+    public void start() {
+        show(Pattern.ALLIANCE);
+    }
+
+    @Override
+    public void stop() {
+        show(Pattern.OFF);
+    }
+
+    @Override
+    public void telemetry(Telemetry telemetry) {
+        telemetry.addData("LEDs", prism == null ? "no Prism configured" : String.valueOf(current));
+    }
+}
