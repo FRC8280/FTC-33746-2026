@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
-import org.firstinspires.ftc.teamcode.util.ButtonBindings;
+import org.firstinspires.ftc.teamcode.util.GamepadControls;
 
 /**
  * Driver controls (gamepad 1)
@@ -30,12 +30,20 @@ public abstract class MainTeleOp extends LinearOpMode {
         Scheduler.reset();
         Robot robot = new Robot(hardwareMap, telemetry, alliance(), Robot.lastPose);
 
-        // One-shot actions: each press schedules the command once.
-        // The sticks and the left trigger (intake) are continuous, so they are
-        // scheduled below as commands that run every loop.
-        ButtonBindings bindings = new ButtonBindings()
+        // Every driver control, in one place.
+        GamepadControls controls = new GamepadControls()
+                // Left stick: drive / strafe. Right stick X: turn.
+                .whileActive(robot.drive.teleopDrive(
+                        () -> -gamepad1.left_stick_y,
+                        () -> -gamepad1.left_stick_x,
+                        () -> -gamepad1.right_stick_x))
+                // Left trigger: intake. Roller power = how far the trigger is pressed.
+                .whileActive(robot.intake.triggerControl(() -> gamepad1.left_trigger))
+                // Left bumper: drop / raise the flower extraction bar.
                 .onPress(() -> gamepad1.left_bumper, robot.intake::toggleExtractor)
+                // Right trigger: fire the catapult, one shot per pull.
                 .onPress(() -> gamepad1.right_trigger > FIRE_TRIGGER_THRESHOLD, robot.shooter::fire)
+                // Options: reset heading (field-centric only).
                 .onPress(() -> gamepad1.options, robot.drive::resetHeading);
 
         telemetry.addLine("Ready. Push the catapult arm DOWN before START (encoders zero at START).");
@@ -44,15 +52,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         if (isStopRequested()) return;
 
         robot.start();
-        Scheduler.schedule(
-                robot.drive.teleopDrive(
-                        () -> -gamepad1.left_stick_y,
-                        () -> -gamepad1.left_stick_x,
-                        () -> -gamepad1.right_stick_x),
-                // Left trigger runs the intake: roller power = how far the trigger is pressed.
-                robot.intake.triggerControl(() -> gamepad1.left_trigger),
-                bindings.command()
-        );
+        controls.schedule();
 
         try {
             while (opModeIsActive()) {

@@ -20,7 +20,7 @@ subsystems/
   ShooterSubsystem.java       2-motor catapult (Everybot style, encoder-driven shot)
   LedSubsystem.java           goBILDA Prism RGB LEDs
 prism/                        goBILDA's official Prism driver (MIT), unchanged except the package name
-util/ButtonBindings.java      "on button press, schedule this command"
+util/GamepadControls.java     every driver control in one list (continuous + on-press)
 opmodes/                      TeleOp Blue / Red, Limelight Tag Test
 autos/TurtleTracerAuto.java   base class for every auto
 autos/paths/                  put Turtle Tracer exports here
