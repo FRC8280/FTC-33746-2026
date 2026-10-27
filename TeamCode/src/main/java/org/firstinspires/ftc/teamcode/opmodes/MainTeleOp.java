@@ -23,8 +23,10 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  * Subclasses pick the alliance, which sets the LED color.
  */
 public abstract class MainTeleOp extends LinearOpMode {
-    /** How far the right trigger must be pulled to count as a press. */
-    public static double FIRE_TRIGGER_THRESHOLD = 0.5;
+    /** Right trigger counts as pulled above this... */
+    public static double FIRE_TRIGGER_PRESS = 0.5;
+    /** ...and as released only below this, so a half-held trigger doesn't fire twice. */
+    public static double FIRE_TRIGGER_RELEASE = 0.2;
 
     protected abstract Alliance alliance();
 
@@ -47,7 +49,8 @@ public abstract class MainTeleOp extends LinearOpMode {
                 // A: bar to FILTER (picks up pollen, lets nectar pass). A again or left bumper retracts it.
                 .onPress(() -> gamepad1.a, robot.intake::toggleFilter)
                 // Right trigger: fire the catapult, one shot per pull.
-                .onPress(() -> gamepad1.right_trigger > FIRE_TRIGGER_THRESHOLD, robot.shooter::fire)
+                .onPress(GamepadControls.trigger(() -> gamepad1.right_trigger, FIRE_TRIGGER_PRESS, FIRE_TRIGGER_RELEASE),
+                        robot.shooter::fire)
                 // Options: set "driver forward" to where the robot faces now (field-centric only).
                 .onPress(() -> DriveSubsystem.FIELD_CENTRIC && gamepad1.options, robot.drive::setDriverForward)
                 // Share: re-home the catapult (drives the arm down to its stop and re-zeros).

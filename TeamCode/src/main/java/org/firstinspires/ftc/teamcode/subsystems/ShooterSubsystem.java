@@ -214,9 +214,11 @@ public class ShooterSubsystem implements Subsystem {
         ElapsedTime sinceStart = new ElapsedTime();
         ElapsedTime sinceMoving = new ElapsedTime();
         StopReason[] reason = new StopReason[1];
+        boolean[] running = {false};
 
         return Command.build()
                 .setStart(() -> {
+                    running[0] = true;
                     sinceStart.reset();
                     sinceMoving.reset();
                     reason[0] = null;
@@ -239,6 +241,10 @@ public class ShooterSubsystem implements Subsystem {
                     return reason[0] != null;
                 })
                 .setEnd(endCondition -> {
+                    // An interrupted Ivy sequence also ends the stages after the current one,
+                    // which never started. Ignore those, so telemetry names the stage that ran.
+                    if (!running[0]) return;
+                    running[0] = false;
                     lastResult = stageState + " " + (endCondition == EndCondition.NATURALLY ? reason[0] : endCondition);
                     onEnd.accept(endCondition, reason[0]);
                     hold();

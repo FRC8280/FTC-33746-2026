@@ -8,6 +8,7 @@ import com.pedropathing.ivy.Scheduler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -55,6 +56,24 @@ public class GamepadControls {
     public GamepadControls onPress(BooleanSupplier button, Supplier<Command> command) {
         bindings.add(new Binding(button, command));
         return this;
+    }
+
+    /**
+     * Turn an analog trigger into a button with two thresholds: pressed above {@code pressAt},
+     * released only below {@code releaseAt}. With one threshold, a trigger held near it
+     * flickers between pressed and released and counts as several presses.
+     */
+    public static BooleanSupplier trigger(DoubleSupplier value, double pressAt, double releaseAt) {
+        boolean[] pressed = {false};
+        return () -> {
+            double v = value.getAsDouble();
+            if (v >= pressAt) {
+                pressed[0] = true;
+            } else if (v <= releaseAt) {
+                pressed[0] = false;
+            }
+            return pressed[0];
+        };
     }
 
     /** Start every control. Call once, after START. */

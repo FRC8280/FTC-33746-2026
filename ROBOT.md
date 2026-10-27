@@ -51,7 +51,7 @@ for every stage of a shot.
 | Left trigger | Intake (analog) |
 | Left bumper | Bar up: drop it to DOWN. Bar at DOWN or FILTER: retract it |
 | A | Bar to FILTER (picks up the smaller pollen, lets the larger nectar pass). Bar at FILTER: retract it. Works from DOWN too |
-| Right trigger | Fire the catapult (launch, retract, hold). One shot per pull: release before firing again |
+| Right trigger | Fire the catapult (launch, retract, hold). One shot per pull: counts as pulled past 50%, and must be let out below 20% before it can fire again (`FIRE_TRIGGER_PRESS` / `FIRE_TRIGGER_RELEASE` in `MainTeleOp`) |
 | Options | Field-centric only: make "forward" the way the robot faces now |
 | Share | Re-home the catapult |
 
