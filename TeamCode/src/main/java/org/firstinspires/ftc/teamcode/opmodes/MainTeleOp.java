@@ -14,12 +14,15 @@ import org.firstinspires.ftc.teamcode.util.ButtonBindings;
  *   Right stick X       turn
  *   Left trigger        intake (harder press = faster)
  *   Left bumper         drop / raise the flower extraction bar
- *   Right bumper        fire the catapult
+ *   Right trigger       fire the catapult (one shot per pull)
  *   Options             reset heading (field-centric only)
  *
  * Subclasses pick the alliance, which sets the LED color.
  */
 public abstract class MainTeleOp extends LinearOpMode {
+    /** How far the right trigger must be pulled to count as a press. */
+    public static double FIRE_TRIGGER_THRESHOLD = 0.5;
+
     protected abstract Alliance alliance();
 
     @Override
@@ -27,12 +30,15 @@ public abstract class MainTeleOp extends LinearOpMode {
         Scheduler.reset();
         Robot robot = new Robot(hardwareMap, telemetry, alliance(), Robot.lastPose);
 
+        // One-shot actions: each press schedules the command once.
+        // The sticks and the left trigger (intake) are continuous, so they are
+        // scheduled below as commands that run every loop.
         ButtonBindings bindings = new ButtonBindings()
                 .onPress(() -> gamepad1.left_bumper, robot.intake::toggleExtractor)
-                .onPress(() -> gamepad1.right_bumper, robot.shooter::fire)
+                .onPress(() -> gamepad1.right_trigger > FIRE_TRIGGER_THRESHOLD, robot.shooter::fire)
                 .onPress(() -> gamepad1.options, robot.drive::resetHeading);
 
-        telemetry.addLine("Ready. Catapult arm must be DOWN (encoders zero at init).");
+        telemetry.addLine("Ready. Push the catapult arm DOWN before START (encoders zero at START).");
         telemetry.update();
         waitForStart();
         if (isStopRequested()) return;
@@ -43,6 +49,7 @@ public abstract class MainTeleOp extends LinearOpMode {
                         () -> -gamepad1.left_stick_y,
                         () -> -gamepad1.left_stick_x,
                         () -> -gamepad1.right_stick_x),
+                // Left trigger runs the intake: roller power = how far the trigger is pressed.
                 robot.intake.triggerControl(() -> gamepad1.left_trigger),
                 bindings.command()
         );

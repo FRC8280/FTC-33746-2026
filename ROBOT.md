@@ -49,13 +49,15 @@ The intake runs `RUN_USING_ENCODER` so it holds speed under load. The catapult u
 | Left stick / right stick X | Drive, strafe / turn |
 | Left trigger | Intake (analog) |
 | Left bumper | Toggle the flower extraction bar |
-| Right bumper | Fire the catapult (launch, retract, hold) |
+| Right trigger | Fire the catapult (launch, retract, hold). One shot per pull: release before firing again |
 | Options | Reset heading (when `DriveSubsystem.FIELD_CENTRIC = true`) |
 
 LEDs: alliance color = idle, green pulse = intaking, yellow = bar down, orange blink = firing.
 
-**The catapult arm must be fully down when you press INIT**, because that is where its encoders are zeroed.
-Tune `LAUNCH_TICKS` and `HOME_TICKS` in `ShooterSubsystem` by moving the arm by hand during init and reading telemetry.
+**The catapult arm must be fully down when you press START**, because that is when its encoders are zeroed.
+If it's up during init, push it down by hand before pressing START. No restart is needed.
+Tune `LAUNCH_TICKS` and `HOME_TICKS` in `ShooterSubsystem`: start TeleOp with the arm down, then move the arm by hand
+(the hold power is small) and read the catapult ticks in telemetry.
 
 ## Tuning the drive for autonomous
 

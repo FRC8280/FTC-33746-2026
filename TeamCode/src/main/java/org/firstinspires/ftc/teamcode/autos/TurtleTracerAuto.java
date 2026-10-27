@@ -61,7 +61,7 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
         while (opModeInInit()) {
             robot.clearBulkCache();
             robot.drive.periodic();
-            telemetry.addLine("Ready. Catapult arm must be DOWN.");
+            telemetry.addLine("Ready. Push the catapult arm DOWN before START (encoders zero at START).");
             robot.drive.telemetry(telemetry);
             telemetry.update();
         }

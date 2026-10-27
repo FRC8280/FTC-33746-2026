@@ -28,15 +28,15 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * Sign convention: positive power = launch. The Everybot used catapult1 REVERSE / catapult2
  * FORWARD with -1 to launch; the directions are flipped here so +1 launches.
  *
- * The arm MUST be all the way down when the OpMode is initialized, because that is where
- * the encoders are zeroed.
+ * The encoders are zeroed when START is pressed, so the arm MUST be all the way down at START.
+ * If it isn't down during init, push it down by hand before pressing START.
  */
 public class ShooterSubsystem implements Subsystem {
     public static double LAUNCH_POWER = 1.0;
     public static double RETRACT_POWER = -1.0;
     public static double HOLD_POWER = -0.2;
 
-    // Tune: move the arm by hand with the OpMode in init and read "Catapult ticks" in telemetry.
+    // Tune: start TeleOp with the arm down, move it by hand, and read "Catapult" ticks in telemetry.
     public static int LAUNCH_TICKS = 300;
     public static int HOME_TICKS = 20;
     public static double LAUNCH_TIMEOUT_MS = 600;
@@ -55,8 +55,15 @@ public class ShooterSubsystem implements Subsystem {
 
         for (DcMotorEx motor : new DcMotorEx[]{catapult1, catapult2}) {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-            motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             // Power control like the Everybot; the encoders are only read.
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
+    }
+
+    /** Make the arm's current position 0. Only call this with the arm all the way down. */
+    public void zeroEncoders() {
+        for (DcMotorEx motor : new DcMotorEx[]{catapult1, catapult2}) {
+            motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         }
     }
@@ -85,9 +92,11 @@ public class ShooterSubsystem implements Subsystem {
         setPower(HOLD_POWER);
     }
 
-    // Hold power starts at START, not in init, so the robot doesn't move before the match.
+    // Zero at START rather than INIT, so the arm can be pushed down by hand during init.
+    // Hold power also starts here so the robot doesn't move before the match.
     @Override
     public void start() {
+        zeroEncoders();
         hold();
     }
 
