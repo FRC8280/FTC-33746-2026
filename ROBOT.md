@@ -34,13 +34,17 @@ vision/LimelightCamera.java   Limelight 3A AprilTag reader (test OpMode only for
 
 | Type | Name | Notes |
 |---|---|---|
-| Motor | `leftFront`, `rightFront`, `leftBack`, `rightBack` | Drive. Directions are set by the Mecanum Tuner |
-| Motor | `intake` | Positive power pulls game pieces in |
-| Motor | `catapult1`, `catapult2` | Positive power launches |
+| Motor | `leftFront`, `rightFront`, `leftBack`, `rightBack` | Drive: goBILDA 5203, 13.7:1, 435 RPM. Directions are set by the Mecanum Tuner |
+| Motor | `intake` | goBILDA 5203, 13.7:1, 435 RPM (384.5 ticks/rev). Positive power pulls game pieces in |
+| Motor | `catapult1`, `catapult2` | goBILDA 5203, 26.9:1, 223 RPM (751.8 ticks/rev). Positive power launches |
 | Servo | `extractorLeft`, `extractorRight` | Right one is reversed in code. Three positions: `EXTRACTOR_UP`, `EXTRACTOR_DOWN`, `EXTRACTOR_FILTER` in `IntakeSubsystem` |
 | I²C | `pinpoint` | goBILDA Pinpoint Odometry Computer |
 | I²C | `prism` | "goBILDA® Prism RGB LED Driver" (optional: the code runs without it) |
 | Ethernet | `limelight` | Limelight 3A |
+
+Set all seven motors to the **GoBILDA 5202/3/4 series** motor type in the Robot Configuration. That is the only
+goBILDA 5203 type in SDK 12. Its top encoder speed (about 2,786 ticks/s) matches both the 435 RPM and 223 RPM
+versions, because the encoder is on the motor before the gearbox. So the intake's speed control is scaled correctly.
 
 Every motor has an encoder. Drive encoders are shown in telemetry (Pedro uses the Pinpoint for position).
 The intake runs `RUN_USING_ENCODER` so it holds speed under load. The catapult uses its encoders (and motor current while homing)
@@ -125,7 +129,11 @@ Telemetry warns when the two encoders disagree.
 
 Tuning, all in `ShooterSubsystem`:
 - `LAUNCH_TICKS`, `SLOWDOWN_TICKS`, `HOME_TICKS`: run TeleOp, move the arm by hand (the hold power is small), and read the ticks.
-- `HOME_CURRENT_AMPS`: press Share and watch "Catapult amps" while it homes. Set it between the free-moving and pressing-on-the-stop values.
+- `HOME_CURRENT_AMPS` (default 1.5 A): in the Shooter Test, press Share and compare "amps while moving" with
+  "amps on the stop". Set it between them. It has to stay below about `HOME_POWER` × 9.2 A (≈ 2.3 A at −0.25),
+  the most a stalled 5203 can draw at that power. If you raise `HOME_POWER`, this limit goes up with it.
+- Telemetry shows the arm angle next to the ticks (751.8 ticks per output-shaft turn). If the arm is geared off the
+  motor shaft, set `ARM_GEAR_RATIO` so the angle reads right. The code itself only uses ticks.
 - `STALL_VELOCITY`, `STALL_TIME_MS`: if shots end early with `STALLED`, lower `STALL_VELOCITY` or raise `STALL_TIME_MS`.
 
 ## Tuning the drive for autonomous

@@ -34,6 +34,9 @@ public class IntakeSubsystem implements Subsystem {
     public static final String EXTRACTOR_LEFT = "extractorLeft";
     public static final String EXTRACTOR_RIGHT = "extractorRight";
 
+    // Motor: goBILDA 5203 Yellow Jacket, 13.7:1, 435 RPM. 384.5 encoder ticks per output-shaft turn.
+    public static final double TICKS_PER_OUTPUT_REV = 384.5;
+
     public static double TRIGGER_DEADBAND = 0.05;
     public static double AUTO_INTAKE_POWER = 1.0;
     public static double REVERSE_POWER = -0.8;
@@ -162,8 +165,10 @@ public class IntakeSubsystem implements Subsystem {
 
     @Override
     public void telemetry(Telemetry telemetry) {
-        telemetry.addData("Intake", "power %.2f  velocity %.0f t/s  ticks %d",
-                intakeMotor.getPower(), intakeMotor.getVelocity(), intakeMotor.getCurrentPosition());
+        // Full power should read close to 435 RPM with nothing in the intake.
+        telemetry.addData("Intake", "power %.2f  %.0f RPM  ticks %d",
+                intakeMotor.getPower(), intakeMotor.getVelocity() / TICKS_PER_OUTPUT_REV * 60,
+                intakeMotor.getCurrentPosition());
         telemetry.addData("Extractor", extractorPosition);
     }
 }

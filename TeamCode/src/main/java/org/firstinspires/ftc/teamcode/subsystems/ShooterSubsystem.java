@@ -56,6 +56,12 @@ public class ShooterSubsystem implements Subsystem {
     public static final String CATAPULT_1 = "catapult1";
     public static final String CATAPULT_2 = "catapult2";
 
+    // Motors: goBILDA 5203 Yellow Jacket, 26.9:1, 223 RPM.
+    // 751.8 encoder ticks per output-shaft turn (2.09 per degree); 9.2 A stall at 12 V.
+    public static final double TICKS_PER_OUTPUT_REV = 751.8;
+    /** Output-shaft turns per arm turn. 1.0 = arm mounted straight on the motor shaft; change if geared. */
+    public static double ARM_GEAR_RATIO = 1.0;
+
     public static double LAUNCH_POWER = 1.0;
     public static double RETRACT_POWER = -1.0;
     public static double RETRACT_SLOW_POWER = -0.3;
@@ -63,15 +69,25 @@ public class ShooterSubsystem implements Subsystem {
     public static double HOME_POWER = -0.25;
 
     // Tune: read "Catapult" ticks in telemetry while moving the arm by hand.
+    // Telemetry also shows the arm angle, using TICKS_PER_OUTPUT_REV and ARM_GEAR_RATIO.
+    /** About 144° of output-shaft travel. */
     public static int LAUNCH_TICKS = 300;
-    /** Below this, retract switches to RETRACT_SLOW_POWER. */
+    /** Below this (about 38°), retract switches to RETRACT_SLOW_POWER. */
     public static int SLOWDOWN_TICKS = 80;
+    /** About 10°. */
     public static int HOME_TICKS = 20;
 
-    /** Homing is done when either motor draws at least this much. Tune: watch "Catapult amps" while homing. */
-    public static double HOME_CURRENT_AMPS = 2.5;
+    /**
+     * Homing is done when either motor draws at least this much. A stalled 5203 draws about
+     * HOME_POWER x 9.2 A, so about 2.3 A at the default -0.25: this must be below that.
+     * Tune: in the Shooter Test, set it between "amps while moving" and "amps on the stop".
+     */
+    public static double HOME_CURRENT_AMPS = 1.5;
 
-    /** Slower than this (ticks/second) counts as "not moving". */
+    /**
+     * Slower than this (ticks/second) counts as "not moving". Full speed is about 2,800 t/s;
+     * the arm moves at roughly 700 t/s at HOME_POWER, so 30 t/s (about 2 RPM) is clearly stopped.
+     */
     public static double STALL_VELOCITY = 30;
     /** Give the motors this long to start moving before checking for a stall. */
     public static double STALL_GRACE_MS = 150;
@@ -125,6 +141,11 @@ public class ShooterSubsystem implements Subsystem {
         DcMotor.ZeroPowerBehavior behavior = brake ? DcMotor.ZeroPowerBehavior.BRAKE : DcMotor.ZeroPowerBehavior.FLOAT;
         catapult1.setZeroPowerBehavior(behavior);
         catapult2.setZeroPowerBehavior(behavior);
+    }
+
+    /** Arm angle above the bottom stop for a position in ticks. Only for display: the code works in ticks. */
+    public static double armDegrees(double ticks) {
+        return ticks / TICKS_PER_OUTPUT_REV / ARM_GEAR_RATIO * 360.0;
     }
 
     /** Arm speed in ticks/second: whichever encoder reads faster. */
@@ -291,8 +312,8 @@ public class ShooterSubsystem implements Subsystem {
     public void telemetry(Telemetry telemetry) {
         int ticks1 = catapult1.getCurrentPosition();
         int ticks2 = catapult2.getCurrentPosition();
-        telemetry.addData("Catapult", "%s%s  ticks %d / %d  power %.2f",
-                state, homed ? "" : " (NOT HOMED)", ticks1, ticks2, catapult1.getPower());
+        telemetry.addData("Catapult", "%s%s  ticks %d / %d  (arm %.0f°)  power %.2f",
+                state, homed ? "" : " (NOT HOMED)", ticks1, ticks2, armDegrees(position()), catapult1.getPower());
         telemetry.addData("Catapult last stage", lastResult);
         if (state == State.HOMING) {
             telemetry.addData("Catapult amps", "%.2f", currentAmps());

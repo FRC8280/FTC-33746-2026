@@ -112,7 +112,8 @@ public class ShooterTest extends LinearOpMode {
                 }
 
                 shooter.telemetry(telemetry);
-                telemetry.addData("Arm position", "%.0f ticks  speed %.0f t/s", shooter.position(), shooter.speed());
+                telemetry.addData("Arm position", "%.0f ticks (%.0f°)  speed %.0f t/s",
+                        shooter.position(), ShooterSubsystem.armDegrees(shooter.position()), shooter.speed());
                 telemetry.addData("Amps now", "%.2f", amps);
                 telemetry.addData("Last home", "amps while moving %.2f, amps on the stop %.2f  (HOME_CURRENT_AMPS = %.2f)",
                         movingAmps, stopAmps, ShooterSubsystem.HOME_CURRENT_AMPS);
