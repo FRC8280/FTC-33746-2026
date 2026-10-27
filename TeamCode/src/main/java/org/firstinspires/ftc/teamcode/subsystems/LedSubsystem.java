@@ -20,6 +20,9 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * If the Prism isn't in the robot configuration, this subsystem does nothing.
  */
 public class LedSubsystem implements Subsystem {
+    /** Robot Configuration name */
+    public static final String PRISM = "prism";
+
     public static int BRIGHTNESS = 60;
 
     public enum Pattern { OFF, ALLIANCE, INTAKING, EXTRACTOR_DOWN, FILTERING, FIRING }
@@ -31,7 +34,7 @@ public class LedSubsystem implements Subsystem {
     private Pattern current = null;
 
     public LedSubsystem(HardwareMap hardwareMap, Alliance alliance) {
-        this.prism = hardwareMap.tryGet(GoBildaPrismDriver.class, "prism");
+        this.prism = hardwareMap.tryGet(GoBildaPrismDriver.class, PRISM);
         this.alliance = alliance;
     }
 

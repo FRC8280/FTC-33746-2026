@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes;
+package org.firstinspires.ftc.teamcode.opmodes.test;
 
 import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -12,7 +12,7 @@ import java.util.List;
  * Stand-alone test: shows every AprilTag the Limelight 3A sees. Nothing on the robot moves.
  * Hold a tag in front of the camera and check the ID and angles on the Driver Station.
  */
-@TeleOp(name = "Limelight Tag Test", group = "Test")
+@TeleOp(name = "5. Limelight Tag Test", group = "Test")
 public class LimelightTagTest extends LinearOpMode {
     @Override
     public void runOpMode() {

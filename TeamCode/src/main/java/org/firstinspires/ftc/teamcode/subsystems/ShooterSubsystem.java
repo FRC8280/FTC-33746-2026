@@ -50,6 +50,10 @@ import java.util.function.DoubleSupplier;
  * FORWARD with -1 to launch; the directions are flipped here so +1 launches.
  */
 public class ShooterSubsystem implements Subsystem {
+    // Robot Configuration names
+    public static final String CATAPULT_1 = "catapult1";
+    public static final String CATAPULT_2 = "catapult2";
+
     public static double LAUNCH_POWER = 1.0;
     public static double RETRACT_POWER = -1.0;
     public static double RETRACT_SLOW_POWER = -0.3;
@@ -88,8 +92,8 @@ public class ShooterSubsystem implements Subsystem {
     private String lastResult = "none";
 
     public ShooterSubsystem(HardwareMap hardwareMap) {
-        catapult1 = hardwareMap.get(DcMotorEx.class, "catapult1");
-        catapult2 = hardwareMap.get(DcMotorEx.class, "catapult2");
+        catapult1 = hardwareMap.get(DcMotorEx.class, CATAPULT_1);
+        catapult2 = hardwareMap.get(DcMotorEx.class, CATAPULT_2);
         catapult1.setDirection(DcMotorSimple.Direction.FORWARD);
         catapult2.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -100,12 +104,30 @@ public class ShooterSubsystem implements Subsystem {
         }
     }
 
-    /** Make the arm's current position 0. Only call this with the arm all the way down. */
+    /** Make the arm's current position 0 and count it as homed. Only call this with the arm all the way down. */
     public void zeroEncoders() {
         for (DcMotorEx motor : new DcMotorEx[]{catapult1, catapult2}) {
             motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         }
+        homed = true;
+    }
+
+    /** For the Shooter Test only: run both motors at a raw power (positive = launch). */
+    public void testPower(double power) {
+        setPower(power);
+    }
+
+    /** For the Shooter Test only: false lets the arm swing freely by hand when the power is 0. */
+    public void setBraking(boolean brake) {
+        DcMotor.ZeroPowerBehavior behavior = brake ? DcMotor.ZeroPowerBehavior.BRAKE : DcMotor.ZeroPowerBehavior.FLOAT;
+        catapult1.setZeroPowerBehavior(behavior);
+        catapult2.setZeroPowerBehavior(behavior);
+    }
+
+    /** Arm speed in ticks/second: whichever encoder reads faster. */
+    public double speed() {
+        return Math.max(Math.abs(catapult1.getVelocity()), Math.abs(catapult2.getVelocity()));
     }
 
     /** Arm angle in encoder ticks (0 = down): whichever encoder reads further up. */
@@ -114,11 +136,14 @@ public class ShooterSubsystem implements Subsystem {
     }
 
     private boolean isMoving() {
-        return Math.max(Math.abs(catapult1.getVelocity()), Math.abs(catapult2.getVelocity())) > STALL_VELOCITY;
+        return speed() > STALL_VELOCITY;
     }
 
-    /** Current isn't part of the bulk read, so this is only called while homing. */
-    private double currentAmps() {
+    /**
+     * The higher of the two motor currents. Current isn't part of the bulk read (each call
+     * is an extra hub read), so robot code only calls this while homing.
+     */
+    public double currentAmps() {
         return Math.max(catapult1.getCurrent(CurrentUnit.AMPS), catapult2.getCurrent(CurrentUnit.AMPS));
     }
 
@@ -183,7 +208,6 @@ public class ShooterSubsystem implements Subsystem {
                     // A timeout means the arm never reached the stop: zeroing there would be wrong.
                     if (endCondition == EndCondition.NATURALLY && reason != StopReason.TIMEOUT) {
                         zeroEncoders();
-                        homed = true;
                     }
                 });
     }

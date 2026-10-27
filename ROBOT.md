@@ -21,7 +21,8 @@ subsystems/
   LedSubsystem.java           goBILDA Prism RGB LEDs
 prism/                        goBILDA's official Prism driver (MIT), unchanged except the package name
 util/GamepadControls.java     every driver control in one list (continuous + on-press)
-opmodes/                      TeleOp Blue / Red, Limelight Tag Test
+opmodes/                      TeleOp Blue / Red
+opmodes/test/                 bring-up test OpModes (see "Bring-up order")
 autos/TurtleTracerAuto.java   base class for every auto
 autos/paths/                  put Turtle Tracer exports here
 vision/LimelightCamera.java   Limelight 3A AprilTag reader (test OpMode only for now)
@@ -42,6 +43,24 @@ vision/LimelightCamera.java   Limelight 3A AprilTag reader (test OpMode only for
 Every motor has an encoder. Drive encoders are shown in telemetry (Pedro uses the Pinpoint for position).
 The intake runs `RUN_USING_ENCODER` so it holds speed under load. The catapult uses its encoders (and motor current while homing)
 for every stage of a shot.
+
+## Bring-up order
+
+Each test OpMode is in the **Test** group on the Driver Station, numbered in order, with its controls and
+what to check written at the top of its file and shown on screen.
+
+| OpMode | What it checks |
+|---|---|
+| **1. Hardware Check** | Every name above against the Robot Configuration, all at once: OK / MISSING / WRONG TYPE. Then live encoder counts for every motor and the Pinpoint pods. Nothing moves |
+| **2a. Drive Test** | One wheel at a time (X / Y / A / B): right wheel, spins forward, encoder counts up. Then stick driving and the odometry pose, before any Pedro tuning |
+| **2b. Intake Test** | Roller in / out, the real bar controls, and dpad nudges to find `EXTRACTOR_UP` / `DOWN` / `FILTER` without redeploying |
+| **2c. LED Test** | Steps through every LED pattern and both alliance colors |
+| **2d. Shooter Test** | Arm starts free to move by hand. Zero (Y), jog (right stick), home (Share), and single shots. Shows ticks, speed, amps while moving vs. on the stop, and the highest point of each shot |
+| **3. Pedro tuning** | The Pedro tuning web page (below) |
+| **4. Autos** | "Hand-Written Ivy Auto" first, then Turtle Tracer autos |
+| **5. Limelight Tag Test** | AprilTags in view (see Limelight 3A below) |
+
+Numbers found in a test only last for that run. Copy them into the code when they're right.
 
 ## Driver controls (gamepad 1)
 
@@ -141,6 +160,6 @@ To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subs
 
 ## Limelight 3A
 
-`opmodes/LimelightTagTest` ("Limelight Tag Test") prints every AprilTag in view: ID, family, angles, and area.
+`opmodes/test/LimelightTagTest` ("5. Limelight Tag Test") prints every AprilTag in view: ID, family, angles, and area.
 It doesn't move the robot and doesn't use botpose or localization. The Limelight is not part of `Robot`,
 TeleOp, or any auto. Set up an AprilTag pipeline in slot 0 in the Limelight web UI first.

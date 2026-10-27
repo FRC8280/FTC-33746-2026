@@ -20,6 +20,9 @@ import java.util.List;
  * Limelight test OpMode uses it for now.
  */
 public class LimelightCamera {
+    /** Robot Configuration name */
+    public static final String LIMELIGHT = "limelight";
+
     /** Pipeline slot that is set up for AprilTags in the Limelight web UI (http://limelight.local:5801). */
     public static int APRILTAG_PIPELINE = 0;
 
@@ -43,7 +46,7 @@ public class LimelightCamera {
     private final Limelight3A limelight;
 
     public LimelightCamera(HardwareMap hardwareMap) {
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight = hardwareMap.get(Limelight3A.class, LIMELIGHT);
         limelight.setPollRateHz(100);
     }
 

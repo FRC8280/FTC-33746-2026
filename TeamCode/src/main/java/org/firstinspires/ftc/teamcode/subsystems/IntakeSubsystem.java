@@ -27,6 +27,11 @@ import java.util.function.DoubleSupplier;
  * pressing the bumper to drop the bar would interrupt the trigger command that runs the roller.
  */
 public class IntakeSubsystem implements Subsystem {
+    // Robot Configuration names
+    public static final String INTAKE_MOTOR = "intake";
+    public static final String EXTRACTOR_LEFT = "extractorLeft";
+    public static final String EXTRACTOR_RIGHT = "extractorRight";
+
     public static double TRIGGER_DEADBAND = 0.05;
     public static double AUTO_INTAKE_POWER = 1.0;
     public static double REVERSE_POWER = -0.8;
@@ -49,7 +54,7 @@ public class IntakeSubsystem implements Subsystem {
     private Extractor extractorPosition = Extractor.UP;
 
     public IntakeSubsystem(HardwareMap hardwareMap) {
-        intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
+        intakeMotor = hardwareMap.get(DcMotorEx.class, INTAKE_MOTOR);
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD); // positive power should pull game pieces in
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         // With an encoder, RUN_USING_ENCODER makes setPower() a speed request, so the roller
@@ -57,8 +62,8 @@ public class IntakeSubsystem implements Subsystem {
         intakeMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        extractorLeft = hardwareMap.get(Servo.class, "extractorLeft");
-        extractorRight = hardwareMap.get(Servo.class, "extractorRight");
+        extractorLeft = hardwareMap.get(Servo.class, EXTRACTOR_LEFT);
+        extractorRight = hardwareMap.get(Servo.class, EXTRACTOR_RIGHT);
         // The servos face each other, so one is reversed and both can use the same positions.
         extractorRight.setDirection(Servo.Direction.REVERSE);
     }
@@ -92,6 +97,12 @@ public class IntakeSubsystem implements Subsystem {
 
     public Extractor extractorPosition() {
         return extractorPosition;
+    }
+
+    /** For the Intake Test only: put both servos at a raw position to find UP / DOWN / FILTER. */
+    public void setExtractorServos(double servoPosition) {
+        extractorLeft.setPosition(servoPosition);
+        extractorRight.setPosition(servoPosition);
     }
 
     // Servos are not moved in init; the bar goes to UP when the match starts.
