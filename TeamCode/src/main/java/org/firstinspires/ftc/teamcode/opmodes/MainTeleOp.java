@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.GamepadControls;
 
+/* Mechanical Huskies FTC 33746 (2026) */
 /**
  * Driver controls (gamepad 1)
  *
