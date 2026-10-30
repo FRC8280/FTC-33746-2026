@@ -1,0 +1,181 @@
+{
+  "version": "2.6.1",
+  "header": {
+    "info": "Created with Turtle Tracer",
+    "copyright": "Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.",
+    "link": "https://github.com/Mallen220/TurtleTracer"
+  },
+  "startPoint": {
+    "x": 60,
+    "y": 9.331963001027743,
+    "heading": "linear",
+    "locked": false,
+    "startDeg": 90,
+    "endDeg": 270
+  },
+  "lines": [
+    {
+      "id": "line-mvrf5jpl-6hwcti",
+      "name": "DriveToFlower",
+      "endPoint": {
+        "x": 13.155504203354715,
+        "y": 48.670214480973954,
+        "heading": "linear",
+        "startDeg": 90,
+        "endDeg": 180
+      },
+      "controlPoints": [
+        {
+          "x": 44.68139773895169,
+          "y": 52
+        }
+      ],
+      "color": "#8CD6B8",
+      "eventMarkers": [],
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mvrzi5tl-67vney",
+      "name": "",
+      "endPoint": {
+        "x": 60,
+        "y": 125.58273381294963,
+        "heading": "linear",
+        "startDeg": 180,
+        "endDeg": 270
+      },
+      "controlPoints": [
+        {
+          "x": 37.68550873586846,
+          "y": 66.35560123329908
+        },
+        {
+          "x": 16.875866696351107,
+          "y": 125.58273381294963
+        }
+      ],
+      "color": "#D7A9D6",
+      "eventMarkers": [
+        {
+          "id": "event-mvrzlbx3-bwd25x",
+          "name": "SecondShot",
+          "type": "parametric",
+          "position": 0.5,
+          "time": 6722,
+          "endTime": 6722,
+          "poseX": 34,
+          "poseY": 93.79,
+          "poseHeading": 0,
+          "lineIndex": 1
+        }
+      ],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    }
+  ],
+  "sequence": [
+    {
+      "kind": "wait",
+      "id": "mvrzedtv-z0i629",
+      "name": "WaitForShot",
+      "durationMs": 1000,
+      "locked": false,
+      "eventMarkers": [
+        {
+          "id": "event-mvrzekgr-qkw765",
+          "name": "InitialShot",
+          "type": "parametric",
+          "position": 0,
+          "time": 500,
+          "endTime": 500,
+          "poseX": 60,
+          "poseY": 9.33,
+          "poseHeading": 0,
+          "waitId": "mvrzedtv-z0i629"
+        }
+      ]
+    },
+    {
+      "kind": "path",
+      "lineId": "line-mvrf5jpl-6hwcti"
+    },
+    {
+      "kind": "wait",
+      "id": "mvrzhp7w-ilz1cn",
+      "name": "WaitForIntake",
+      "durationMs": 2000,
+      "locked": false
+    },
+    {
+      "kind": "path",
+      "lineId": "mvrzi5tl-67vney"
+    },
+    {
+      "kind": "wait",
+      "id": "mvrzl33u-l4n250",
+      "name": "WaitShotComplete",
+      "durationMs": 1000,
+      "locked": false
+    }
+  ],
+  "shapes": [
+    {
+      "id": "biobuzz-hive-red",
+      "name": "HiveRedSide",
+      "vertices": [
+        {
+          "x": 46.5,
+          "y": 92
+        },
+        {
+          "x": 46.5,
+          "y": 52
+        },
+        {
+          "x": 49,
+          "y": 52
+        },
+        {
+          "x": 49,
+          "y": 92
+        }
+      ],
+      "color": "#3f3f3f",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    },
+    {
+      "id": "biobuzz-hive-blue",
+      "name": "HiveBlueSide",
+      "vertices": [
+        {
+          "x": 95,
+          "y": 92
+        },
+        {
+          "x": 95,
+          "y": 52
+        },
+        {
+          "x": 97.5,
+          "y": 52
+        },
+        {
+          "x": 97.5,
+          "y": 92
+        }
+      ],
+      "color": "#3f3f3f",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    }
+  ],
+  "extraData": {}
+}

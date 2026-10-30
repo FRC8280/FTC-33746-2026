@@ -61,6 +61,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         telemetry.addLine("Ready. The catapult homes itself at START.");
         telemetry.update();
         waitForStart();
+
         if (isStopRequested()) return;
 
         Robot.clearAutoEndPose();
