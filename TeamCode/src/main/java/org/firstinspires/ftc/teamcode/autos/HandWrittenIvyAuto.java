@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * The same kind of auto written by hand with the subsystem commands, no Turtle Tracer.
  * Good for a first test after tuning: drive 24" forward, shoot, intake on the way back.
  */
-@Autonomous(name = "Hand-Written Ivy Auto", group = "Samples")
+@Autonomous(name = "Hand-Written Ivy Auto", group = "Samples", preselectTeleOp = "TeleOp")
 public class HandWrittenIvyAuto extends TurtleTracerAuto {
     private final PoseFactory p = PoseFactory.degrees();
 

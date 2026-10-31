@@ -3,9 +3,12 @@ package org.firstinspires.ftc.teamcode.opmodes;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.LedSubsystem;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.GamepadControls;
 
@@ -13,6 +16,12 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
 /**
  * Driver controls (gamepad 1)
  *
+ * Before START:
+ *   X                   alliance = red
+ *   Y                   alliance = blue
+ *   A                   use / ignore the heading the Auto recorded
+ *
+ * After START:
  *   Left stick          drive / strafe
  *   Right stick X       turn
  *   Left trigger        intake (harder press = faster)
@@ -22,23 +31,34 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
  *   Share               re-home the catapult
  *
- * Subclasses pick the alliance, which sets the LED color.
+ * The alliance and heading come from the last Auto. With a recorded heading, field-centric uses
+ * the alliance's driver direction below. With none, the robot must face away from the driver at START.
  */
 @Configurable
-public abstract class MainTeleOp extends LinearOpMode {
+@TeleOp(name = "TeleOp", group = "Competition")
+public class MainTeleOp extends LinearOpMode {
     /** Right trigger counts as pulled above this... */
     public static double FIRE_TRIGGER_PRESS = 0.5;
     /** ...and as released only below this, so a half-held trigger doesn't fire twice. */
     public static double FIRE_TRIGGER_RELEASE = 0.2;
 
-    protected abstract Alliance alliance();
+    /** The Pedro field heading that points straight away from each alliance's driver. */
+    public static double BLUE_DRIVER_FORWARD_DEG = 0;
+    public static double RED_DRIVER_FORWARD_DEG = 180;
 
     @Override
     public void runOpMode() {
         Scheduler.reset();
-        Robot robot = new Robot(hardwareMap, telemetry, alliance(), Robot.autoEndPose());
 
-        // Every driver control, in one place.
+        Alliance recordedAlliance = Robot.autoEndAlliance();
+        boolean hasRecording = recordedAlliance != null;
+        Alliance alliance = hasRecording ? recordedAlliance : Alliance.BLUE;
+        String allianceSource = hasRecording ? "from Auto" : "default, press X or Y";
+        boolean useRecordedHeading = hasRecording;
+
+        Robot robot = new Robot(hardwareMap, telemetry, alliance, Robot.autoEndPose());
+
+        // Every driver control after START, in one place. The buttons before START are in the init loop below.
         GamepadControls controls = new GamepadControls()
                 // Left stick: drive / strafe. Right stick X: turn.
                 .whileActive(robot.drive.teleopDrive(
@@ -59,14 +79,48 @@ public abstract class MainTeleOp extends LinearOpMode {
                 // Share: re-home the catapult (drives the arm down to its stop and re-zeros).
                 .onPress(() -> gamepad1.share, robot.shooter::home);
 
-        telemetry.addLine("Ready. The catapult homes itself at START.");
-        telemetry.update();
-        waitForStart();
+        boolean lastA = false;
+        while (opModeInInit()) {
+            robot.clearBulkCache();
+            robot.drive.periodic(); // keeps the heading right if the robot gets bumped before START
 
-        if (isStopRequested()) return;
+            // X: red. Y: blue.
+            if (gamepad1.x || gamepad1.y) {
+                alliance = gamepad1.x ? Alliance.RED : Alliance.BLUE;
+                allianceSource = "set by driver";
+                robot.leds.setAlliance(alliance);
+            }
+            // A: use / ignore the recorded heading. A toggle, so a wrong press can be undone.
+            if (gamepad1.a && !lastA && hasRecording) {
+                useRecordedHeading = !useRecordedHeading;
+            }
+            lastA = gamepad1.a;
+            robot.leds.show(LedSubsystem.Pattern.ALLIANCE);
 
-        Robot.clearAutoEndPose();
-        robot.start();
+            telemetry.addData("Alliance", "%s (%s)", alliance, allianceSource);
+            if (useRecordedHeading) {
+                telemetry.addData("Heading", "%.1f° (from Auto)",
+                        AngleUnit.normalizeDegrees(Math.toDegrees(robot.drive.pose().heading())));
+            } else {
+                telemetry.addData("Heading", "not set: face the robot away from the driver before START");
+            }
+            telemetry.addLine();
+            telemetry.addLine(hasRecording ? "X = Red   Y = Blue   A = use / ignore Auto heading" : "X = Red   Y = Blue");
+            telemetry.addLine("The catapult homes itself at START.");
+            telemetry.update();
+        }
+
+        if (isStopRequested()) {
+            robot.leds.stop();
+            return;
+        }
+
+        Robot.clearAutoEnd();
+        robot.start(); // driver forward starts as the way the robot faces now
+        if (useRecordedHeading) {
+            robot.drive.setDriverForwardHeading(Math.toRadians(
+                    alliance == Alliance.RED ? RED_DRIVER_FORWARD_DEG : BLUE_DRIVER_FORWARD_DEG));
+        }
         controls.schedule();
 
         try {

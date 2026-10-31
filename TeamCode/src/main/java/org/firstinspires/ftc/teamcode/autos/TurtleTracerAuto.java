@@ -28,7 +28,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * {@code sequential(paths.command(), robot.shooter.fire())}.
  *
  * This class handles everything around the routine: Scheduler reset, named commands for event
- * markers, the loop, saving the final pose for TeleOp, and shutting everything off.
+ * markers, the loop, saving the final pose and alliance for TeleOp, and shutting everything off.
  */
 public abstract class TurtleTracerAuto extends LinearOpMode {
     protected Robot robot;
@@ -85,7 +85,7 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
                 robot.telemetry();
             }
         } finally {
-            Robot.saveAutoEndPose(robot.drive.pose());
+            Robot.saveAutoEnd(robot.drive.pose(), alliance());
             Scheduler.reset();
             robot.stop();
         }

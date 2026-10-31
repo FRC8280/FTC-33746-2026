@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * Runs the example Turtle Tracer export. Copy this file for each new auto and change
  * the name, alliance, and paths class.
  */
-@Autonomous(name = "Sample Auto (Blue)", group = "Samples", preselectTeleOp = "TeleOp Blue")
+@Autonomous(name = "Sample Auto (Blue)", group = "Samples", preselectTeleOp = "TeleOp")
 public class BlueSampleAuto extends TurtleTracerAuto {
     @Override
     protected Alliance alliance() {

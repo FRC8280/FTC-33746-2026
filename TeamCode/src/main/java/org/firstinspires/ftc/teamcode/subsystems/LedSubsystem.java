@@ -32,12 +32,19 @@ public class LedSubsystem implements Subsystem {
     private static final Color K9_ORANGE = new Color(255, 80, 0);
 
     private final GoBildaPrismDriver prism;
-    private final Alliance alliance;
+    private Alliance alliance;
     private Pattern current = null;
 
     public LedSubsystem(HardwareMap hardwareMap, Alliance alliance) {
         this.prism = hardwareMap.tryGet(GoBildaPrismDriver.class, PRISM);
         this.alliance = alliance;
+    }
+
+    /** Forget the current pattern so the next {@link #show} sends the new color. */
+    public void setAlliance(Alliance alliance) {
+        if (alliance == this.alliance) return;
+        this.alliance = alliance;
+        current = null;
     }
 
     public void show(Pattern pattern) {

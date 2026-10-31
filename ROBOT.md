@@ -23,7 +23,7 @@ subsystems/
   LedSubsystem.java           goBILDA Prism RGB LEDs
 prism/                        goBILDA's official Prism driver (MIT), unchanged except the package name
 util/GamepadControls.java     every driver control in one list (continuous + on-press)
-opmodes/                      TeleOp Blue / Red
+opmodes/MainTeleOp.java       the TeleOp: alliance and heading come from the last Auto
 opmodes/test/                 bring-up test OpModes (see "Bring-up order")
 autos/TurtleTracerAuto.java   base class for every auto
 autos/paths/                  put Turtle Tracer exports here
@@ -106,8 +106,26 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 
 A control already held when START is pressed is ignored until it is released and pressed again.
 
-Field-centric (`DriveSubsystem.FIELD_CENTRIC = true`): "forward" starts as the way the robot faced at START.
-After an Auto the robot may not be facing away from the driver, so point it away and press Options once.
+### Alliance and heading
+
+Every Auto records its alliance and final pose when it ends, including when it's stopped early.
+The TeleOp init screen shows both. Before START:
+
+| Input | Action |
+|---|---|
+| X (square on a PS controller) | Alliance = red |
+| Y (triangle) | Alliance = blue |
+| A (cross) | Use / ignore the heading the Auto recorded |
+
+Driving is field-centric by default (`DriveSubsystem.FIELD_CENTRIC`):
+
+- **Heading from an Auto:** "forward" is `BLUE_DRIVER_FORWARD_DEG` or `RED_DRIVER_FORWARD_DEG` in `MainTeleOp`, the Pedro
+  field heading pointing away from that alliance's driver. **Check these two on your field before relying on them**, so they match your Turtle Tracer paths.
+- **No heading (no Auto, or ignored with A):** "forward" is the way the robot faces at START, so point it away from the driver.
+  The alliance shows as Blue until X or Y is pressed.
+
+Options re-sets "forward" during the match. TeleOp clears the recording at START, so a second TeleOp run starts with no heading.
+Restarting the Robot Controller app also clears it.
 
 LEDs: alliance color = idle, green pulse = intaking, yellow = bar down, purple = bar at FILTER,
 orange blink = catapult busy (shooting or homing) **or not homed**. Steady orange blink with nothing happening means homing failed; press Share.
@@ -157,7 +175,7 @@ Keep the robot still while it initializes: the Pinpoint recalibrates its IMU at 
 3. Copy `autos/BlueSampleAuto.java`, rename it, and return your export:
 
    ```java
-   @Autonomous(name = "Blue Close", group = "Competition", preselectTeleOp = "TeleOp Blue")
+   @Autonomous(name = "Blue Close", group = "Competition", preselectTeleOp = "TeleOp")
    public class BlueClose extends TurtleTracerAuto {
        protected Alliance alliance() { return Alliance.BLUE; }
 

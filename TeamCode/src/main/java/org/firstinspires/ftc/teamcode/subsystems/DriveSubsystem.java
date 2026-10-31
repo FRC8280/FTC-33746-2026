@@ -30,10 +30,11 @@ import java.util.function.DoubleSupplier;
 public class DriveSubsystem implements Subsystem {
     /**
      * true = pushing the stick forward drives the robot in the "driver forward" direction,
-     * whichever way the robot is facing. Driver forward is the way the robot faced at START;
-     * the driver can re-set it (see {@link #setDriverForward()}).
+     * whichever way the robot is facing. Driver forward is the way the robot faced at START,
+     * unless TeleOp sets it from an Auto's recorded heading; the driver can re-set it
+     * (see {@link #setDriverForward()}).
      */
-    public static boolean FIELD_CENTRIC = false;
+    public static boolean FIELD_CENTRIC = true;
 
     private final Follower follower;
     private final DcMotorEx leftFront, rightFront, leftBack, rightBack;
@@ -74,6 +75,11 @@ public class DriveSubsystem implements Subsystem {
     @Override
     public void stop() {
         follower.stop();
+    }
+
+    /** Set driver forward to a known field heading. Call after {@link #start()}. */
+    public void setDriverForwardHeading(double radians) {
+        driverForwardHeading = radians;
     }
 
     // ---------------------------------------------------------------- commands

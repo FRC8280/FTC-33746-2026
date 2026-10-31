@@ -31,14 +31,16 @@ import java.util.List;
  */
 public class Robot {
     /**
-     * Where the last Auto ended, waiting for the next TeleOp. Static fields live until the
-     * Robot Controller app restarts, so TeleOp clears it once it has started: a second
+     * Where the last Auto ended and its alliance, waiting for the next TeleOp. Static fields live
+     * until the Robot Controller app restarts, so TeleOp clears them once it has started: a second
      * TeleOp run must not start from where the first one ended.
      */
     private static Pose autoEndPose = null;
+    private static Alliance autoEndAlliance = null;
 
-    public static void saveAutoEndPose(Pose pose) {
+    public static void saveAutoEnd(Pose pose, Alliance alliance) {
         autoEndPose = pose;
+        autoEndAlliance = alliance;
     }
 
     /** The pose the last Auto ended at, or (0, 0, 0) if there is none. Doesn't clear it. */
@@ -46,12 +48,18 @@ public class Robot {
         return autoEndPose != null ? autoEndPose : Pose.zero();
     }
 
+    /** The last Auto's alliance, or null if no Auto has been recorded. Doesn't clear it. */
+    public static Alliance autoEndAlliance() {
+        return autoEndAlliance;
+    }
+
     /**
      * Call after START, not in init, so re-initializing TeleOp (INIT, stop, INIT again)
-     * still gets the Auto's pose.
+     * still gets what the Auto recorded.
      */
-    public static void clearAutoEndPose() {
+    public static void clearAutoEnd() {
         autoEndPose = null;
+        autoEndAlliance = null;
     }
 
     public final DriveSubsystem drive;
