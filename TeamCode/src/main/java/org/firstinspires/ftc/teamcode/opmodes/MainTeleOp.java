@@ -42,9 +42,12 @@ public class MainTeleOp extends LinearOpMode {
     /** ...and as released only below this, so a half-held trigger doesn't fire twice. */
     public static double FIRE_TRIGGER_RELEASE = 0.2;
 
-    /** The Pedro field heading that points straight away from each alliance's driver. */
-    public static double BLUE_DRIVER_FORWARD_DEG = 0;
-    public static double RED_DRIVER_FORWARD_DEG = 180;
+    /**
+     * The Pedro field heading that points straight away from each alliance's driver.
+     * Red drivers stand at the x = 0 edge and look toward +x; blue drivers stand at x = 144 and look toward -x.
+     */
+    public static double BLUE_DRIVER_FORWARD_DEG = 180;
+    public static double RED_DRIVER_FORWARD_DEG = 0;
 
     @Override
     public void runOpMode() {

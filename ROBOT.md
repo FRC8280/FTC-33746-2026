@@ -120,7 +120,7 @@ The TeleOp init screen shows both. Before START:
 Driving is field-centric by default (`DriveSubsystem.FIELD_CENTRIC`):
 
 - **Heading from an Auto:** "forward" is `BLUE_DRIVER_FORWARD_DEG` or `RED_DRIVER_FORWARD_DEG` in `MainTeleOp`, the Pedro
-  field heading pointing away from that alliance's driver. **Check these two on your field before relying on them**, so they match your Turtle Tracer paths.
+  field heading pointing away from that alliance's driver. Red drivers stand at the x = 0 edge of the Turtle Tracer field, so red is 0°. Blue drivers stand at x = 144, so blue is 180°.
 - **No heading (no Auto, or ignored with A):** "forward" is the way the robot faces at START, so point it away from the driver.
   The alliance shows as Blue until X or Y is pressed.
 
