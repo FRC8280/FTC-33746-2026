@@ -101,6 +101,13 @@ public class Robot {
         }
     }
 
+    /** Call once right after building the Robot, during INIT. Moves servos only. */
+    public void init() {
+        for (Subsystem subsystem : subsystems) {
+            subsystem.init();
+        }
+    }
+
     public void clearBulkCache() {
         for (LynxModule hub : hubs) {
             hub.clearBulkCache();

@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.turtletracerlib.pathing.NamedCommands;
 
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.LedSubsystem;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
 /**
@@ -46,6 +47,7 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
         Scheduler.reset();
         // The routine sets the real start pose (Turtle Tracer exports do it in their constructor).
         robot = new Robot(hardwareMap, telemetry, alliance(), Pose.zero());
+        robot.init(); // extraction bar to UP
         robot.registerNamedCommands();
 
         Command routine;
@@ -64,15 +66,20 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
         String markerNames = String.join(", ", NamedCommands.getAllCommandNames());
 
         // Keep odometry running during init so you can check the start pose before the match.
+        // The LEDs show this auto's alliance color, a quick check that the right auto is selected.
         while (opModeInInit()) {
             robot.clearBulkCache();
             robot.drive.periodic();
+            robot.leds.show(LedSubsystem.Pattern.ALLIANCE);
             telemetry.addLine("Ready. The catapult homes itself at START.");
             telemetry.addData("Marker names", markerNames);
             robot.drive.telemetry(telemetry);
             telemetry.update();
         }
-        if (isStopRequested()) return;
+        if (isStopRequested()) {
+            robot.leds.stop();
+            return;
+        }
 
         robot.start();
         Scheduler.schedule(routine);

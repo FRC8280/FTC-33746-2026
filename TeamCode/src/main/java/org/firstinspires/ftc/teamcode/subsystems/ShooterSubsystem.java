@@ -31,16 +31,17 @@ import java.util.function.DoubleSupplier;
  *   - Right trigger: full power the other way to bring the arm back down.
  *   - Otherwise: a small "hold" power toward DOWN so the arm doesn't bounce up while driving.
  *
- * This version uses the encoders so one trigger pull does the whole shot:
- *   1. Launch at full power until the arm reaches LAUNCH_TICKS.
- *   2. Retract fast, then slow for the last SLOWDOWN_TICKS so it doesn't slam the bottom stop.
- *   3. Hold.
+ * This version uses the encoders so one button press does the whole shot:
+ *   1. Launch until the arm reaches LAUNCH_TICKS, at the power for how many balls are loaded
+ *      (like the BIOBUZZ Everybot: 4 balls = full power, fewer balls = a little less).
+ *   2. Retract until the arm is back below HOME_TICKS.
+ *   3. Hold. The rubber bands go over center at the bottom, so holding needs no power.
  *
  * Every stage also stops if the encoders say the arm has STALLED (powered but not moving),
  * so a jam or a target set past the hard stop can't hold the motors at full power.
  *
- * Homing: at START the arm drives down slowly until it is pressing on the bottom stop
- * (motor current spikes, or the encoders stop moving), then the encoders are zeroed there.
+ * Homing: at START the arm drives down until it is pressing on the bottom stop
+ * (the encoders stop moving), then the encoders are zeroed there.
  * No one has to push the arm down by hand. Drivers can re-home during TeleOp.
  *
  * Both encoders are read, and the arm position is whichever one reads further up.
@@ -62,31 +63,39 @@ public class ShooterSubsystem implements Subsystem {
     /** Output-shaft turns per arm turn. 1.0 = arm mounted straight on the motor shaft; change if geared. */
     public static double ARM_GEAR_RATIO = 1.0;
 
-    public static double LAUNCH_POWER = 1.0;
+    // Launch power by how many balls are loaded. The ratios are from the BIOBUZZ Everybot.
+    public static double LAUNCH_POWER_4_BALLS = 1.0;
+    public static double LAUNCH_POWER_3_BALLS = 0.96;
+    public static double LAUNCH_POWER_2_BALLS = 0.89;
+    public static double LAUNCH_POWER_1_BALL = 0.85;
+
+    // Retract and homing need full power to pull the arm back past center against the bands.
     public static double RETRACT_POWER = -1.0;
-    public static double RETRACT_SLOW_POWER = -0.3;
-    public static double HOLD_POWER = 0;//-0.2;
-    public static double HOME_POWER = -0.36;//-0.25;
+    public static double RETRACT_SLOW_POWER = -1.0;
+    /** 0: the bands are over center at the bottom and hold the arm down with the motors off. */
+    public static double HOLD_POWER = 0;
+    public static double HOME_POWER = -1.0;
 
     // Tune: read "Catapult" ticks in telemetry while moving the arm by hand.
     // Telemetry also shows the arm angle, using TICKS_PER_OUTPUT_REV and ARM_GEAR_RATIO.
-    /** About 144° of output-shaft travel. */
+    /** About 60°. The top stop is at about 159 ticks; the arm carries past this after power is cut. */
     public static int LAUNCH_TICKS = 125;
     /** Below this (about 38°), retract switches to RETRACT_SLOW_POWER. */
     public static int SLOWDOWN_TICKS = 80;
-    /** About 10°. */
+    /** About 8°. */
     public static int HOME_TICKS = 16;
 
     /**
-     * Homing is done when either motor draws at least this much. A stalled 5203 draws about
-     * HOME_POWER x 9.2 A, so about 2.3 A at the default -0.25: this must be below that.
-     * Tune: in the Shooter Test, set it between "amps while moving" and "amps on the stop".
+     * Homing also ends when either motor draws at least this much. Set above anything a motor can
+     * draw (a stalled 5203 draws about 9.2 A at full power), so only stall detection ends homing:
+     * with the bands on, the current while the arm is still moving down was too close to the
+     * current on the stop to tell them apart.
      */
-    public static double HOME_CURRENT_AMPS = 6;//1.5;
+    public static double HOME_CURRENT_AMPS = 20;
 
     /**
      * Slower than this (ticks/second) counts as "not moving". Full speed is about 2,800 t/s;
-     * the arm moves at roughly 700 t/s at HOME_POWER, so 30 t/s (about 2 RPM) is clearly stopped.
+     * the arm moves far faster than this whenever it is being driven, so 30 t/s (about 2 RPM) is clearly stopped.
      */
     public static double STALL_VELOCITY = 30;
     /** Give the motors this long to start moving before checking for a stall. */
@@ -204,25 +213,42 @@ public class ShooterSubsystem implements Subsystem {
 
     /**
      * One shot: launch, retract, hold. Does nothing if homing failed or a shot is already
-     * in progress, so a second trigger pull is harmless.
+     * in progress, so a second press is harmless.
      *
      * Scheduled on its own (TeleOp), it is ignored while the shooter is busy, homing included:
      * CANCEL means "if the shooter is busy, don't start this one". Used inside an auto routine,
      * it waits for homing to finish first.
+     *
+     * @param balls how many balls are loaded (1 to 4); picks the launch power
      */
-    public Command fire() {
-        return shot().setConflictBehavior(ConflictBehavior.CANCEL);
+    public Command fire(int balls) {
+        return shot(balls).setConflictBehavior(ConflictBehavior.CANCEL);
     }
 
-    private CommandBuilder shot() {
+    /** A full-power shot. Autos use this: nothing tells the robot how many balls are loaded. */
+    public Command fire() {
+        return fire(4);
+    }
+
+    private CommandBuilder shot(int balls) {
         return sequential(
                 waitUntil(() -> state != State.HOMING),
                 conditional(this::isReady,
-                        sequential(launch(), retract()),
+                        sequential(launch(balls), retract()),
                         instant(() -> {})));
     }
 
-    /** Drive down gently until the arm is on the bottom stop, then zero the encoders there. */
+    /** Read when the shot starts, so a change in Panels applies to the next shot. */
+    private static double launchPower(int balls) {
+        switch (balls) {
+            case 1: return LAUNCH_POWER_1_BALL;
+            case 2: return LAUNCH_POWER_2_BALLS;
+            case 3: return LAUNCH_POWER_3_BALLS;
+            default: return LAUNCH_POWER_4_BALLS;
+        }
+    }
+
+    /** Drive down until the arm is on the bottom stop, then zero the encoders there. */
     public Command home() {
         // Current is checked only after STALL_GRACE_MS: motors draw a burst when they start.
         return stage(State.HOMING, () -> HOME_POWER, () -> currentAmps() >= HOME_CURRENT_AMPS,
@@ -235,8 +261,8 @@ public class ShooterSubsystem implements Subsystem {
                 });
     }
 
-    private Command launch() {
-        return stage(State.LAUNCHING, () -> LAUNCH_POWER, () -> position() >= LAUNCH_TICKS,
+    private Command launch(int balls) {
+        return stage(State.LAUNCHING, () -> launchPower(balls), () -> position() >= LAUNCH_TICKS,
                 false, STAGE_TIMEOUT_MS, (endCondition, reason) -> {});
     }
 
@@ -303,9 +329,9 @@ public class ShooterSubsystem implements Subsystem {
     public void registerNamedCommands() {
         // Named commands are plain Runnables, so this one hands the shot to the Ivy scheduler.
         // QUEUE, not CANCEL: a marker that fires while the arm is homing or mid-shot waits its
-        // turn instead of being dropped. Each "fire" marker is one shot.
+        // turn instead of being dropped. Each "fire" marker is one full-power (4-ball) shot.
         NamedCommands.registerCommand("fire",
-                () -> shot().setConflictBehavior(ConflictBehavior.QUEUE).schedule());
+                () -> shot(4).setConflictBehavior(ConflictBehavior.QUEUE).schedule());
     }
 
     @Override

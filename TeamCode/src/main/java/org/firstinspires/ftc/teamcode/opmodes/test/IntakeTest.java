@@ -55,7 +55,7 @@ public class IntakeTest extends LinearOpMode {
         waitForStart();
         if (isStopRequested()) return;
 
-        intake.start();
+        intake.init(); // bar to UP
         controls.schedule();
 
         try {

@@ -97,14 +97,22 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 | Input | Action |
 |---|---|
 | Left stick / right stick X | Drive, strafe / turn |
-| Left trigger | Intake (analog) |
-| Left bumper | Bar up: drop it to DOWN. Bar at DOWN or FILTER: retract it |
-| A | Bar to FILTER (picks up the smaller pollen, lets the larger nectar pass). Bar at FILTER: retract it. Works from DOWN too |
-| Right trigger | Fire the catapult (launch, retract, hold). One shot per pull: counts as pulled past 50%, and must be let out below 20% before it can fire again (`FIRE_TRIGGER_PRESS` / `FIRE_TRIGGER_RELEASE` in `MainTeleOp`) |
+| Left trigger | Hold: intake at a set speed (`INTAKE_POWER`). Counts as held past 20% (`INTAKE_TRIGGER_PRESS`) |
+| Left bumper | Hold: intake in reverse (`REVERSE_POWER`), to clear a jam. Wins over the left trigger |
+| Right bumper | Bar up: drop it to DOWN. Bar at DOWN or FILTER: retract it |
+| X | Bar to FILTER (picks up the smaller pollen, lets the larger nectar pass). Bar at FILTER: retract it. Works from DOWN too |
+| Right trigger | Fire with **4 balls** loaded (launch, retract, hold). One shot per pull: counts as pulled past 50%, and must be let out below 20% before it can fire again (`FIRE_TRIGGER_PRESS` / `FIRE_TRIGGER_RELEASE` in `MainTeleOp`) |
+| Y / B / A | Fire with **3 / 2 / 1** balls loaded: a little less power for a lighter load |
 | Options | Field-centric only: make "forward" the way the robot faces now |
 | Share | Re-home the catapult |
 
 A control already held when START is pressed is ignored until it is released and pressed again.
+X, Y and A also have jobs before START (below); those only work before START.
+
+The extraction bar moves to UP at INIT, in TeleOp and every Auto, so it holds the starting configuration.
+Nothing else moves until START.
+
+Printable control sheets: `docs/33746-Driver-Controls.pdf` (Xbox-style) and `docs/33746-Driver-Controls-PS4.pdf`.
 
 ### Alliance and heading
 
@@ -129,15 +137,24 @@ Restarting the Robot Controller app also clears it.
 
 LEDs: alliance color = idle, green pulse = intaking, yellow = bar down, purple = bar at FILTER,
 orange blink = catapult busy (shooting or homing) **or not homed**. Steady orange blink with nothing happening means homing failed; press Share.
+During an Auto's init the LEDs show that Auto's alliance color, a quick check that the right Auto is selected.
 
 ### Catapult
 
-At START the catapult **homes itself**: it drives the arm down slowly until the arm is pressing on its bottom stop,
-then zeros the encoders there. The stop is detected when either motor's current passes `HOME_CURRENT_AMPS`
-or the encoders stop moving. If neither happens within `HOME_TIMEOUT_MS`, it doesn't zero, refuses to fire,
-and telemetry shows `NOT HOMED`.
+At START the catapult **homes itself**: it drives the arm down at `HOME_POWER` (full power: it has to pull the arm
+back past center against the rubber bands) until the arm is pressing on its bottom stop, then zeros the encoders there.
+The stop is detected when the encoders stop moving. (Current detection is still there, but `HOME_CURRENT_AMPS` is set
+above anything a motor can draw: with the bands on, the current while moving was too close to the current on the stop.)
+If the arm doesn't stop within `HOME_TIMEOUT_MS`, it doesn't zero, refuses to fire, and telemetry shows `NOT HOMED`.
 
-Each shot: full power up to `LAUNCH_TICKS`, fast retract, slow retract for the last `SLOWDOWN_TICKS`, then hold.
+**Watch for brownouts.** Homing at START is a full-power stall into the bottom stop, about 18 A for both motors, for a
+quarter second. A weak battery or a loose power connector can make the hub lose power there, which resets the encoders
+mid-move. If the Driver Hub shows "Control Hub reported a temporary complete power loss", check the battery and wiring.
+
+Each shot: launch up to `LAUNCH_TICKS` at the power for how many balls are loaded (`LAUNCH_POWER_4_BALLS` …
+`LAUNCH_POWER_1_BALL`), retract until the arm is below `HOME_TICKS` (full power: `RETRACT_POWER` above
+`SLOWDOWN_TICKS`, `RETRACT_SLOW_POWER` below it), then hold at `HOLD_POWER` (0: the bands are over center and
+hold the arm down). Autos and the `fire` marker always use the 4-ball power, since nothing tells the robot what's loaded.
 Every stage also stops as soon as the encoders show the arm has stalled (powered but not moving),
 so a jam or a target past the hard stop can't hold the motors at full power. "Catapult last stage" in telemetry
 says why the last stage ended: `TARGET`, `STALLED`, or `TIMEOUT`.
@@ -146,10 +163,11 @@ The arm position is whichever encoder reads further up, so one loose encoder cab
 Telemetry warns when the two encoders disagree.
 
 Tuning, all in `ShooterSubsystem`:
-- `LAUNCH_TICKS`, `SLOWDOWN_TICKS`, `HOME_TICKS`: run TeleOp, move the arm by hand (the hold power is small), and read the ticks.
-- `HOME_CURRENT_AMPS` (default 1.5 A): in the Shooter Test, press Share and compare "amps while moving" with
-  "amps on the stop". Set it between them. It has to stay below about `HOME_POWER` × 9.2 A (≈ 2.3 A at −0.25),
-  the most a stalled 5203 can draw at that power. If you raise `HOME_POWER`, this limit goes up with it.
+- `LAUNCH_TICKS`, `SLOWDOWN_TICKS`, `HOME_TICKS`: in the Shooter Test, move the arm by hand and read the ticks.
+  The top stop is at about 159 ticks. After each shot, "highest point" shows how far the arm went.
+- `LAUNCH_POWER_3_BALLS`, `_2_BALLS`, `_1_BALL`: tune with real balls in Panels while shooting.
+- `HOME_CURRENT_AMPS` (20 A): leave it high so only stall detection ends homing. To use current detection again,
+  press Share in the Shooter Test, compare "amps while moving" with "amps on the stop", and set it between them.
 - Telemetry shows the arm angle next to the ticks (751.8 ticks per output-shaft turn). If the arm is geared off the
   motor shaft, set `ARM_GEAR_RATIO` so the angle reads right. The code itself only uses ticks.
 - `STALL_VELOCITY`, `STALL_TIME_MS`: if shots end early with `STALLED`, lower `STALL_VELOCITY` or raise `STALL_TIME_MS`.
@@ -203,7 +221,7 @@ Type these exactly as marker names in Turtle Tracer. They are registered before 
 |---|---|
 | `intakeOn` / `intakeOff` / `intakeReverse` | Intake roller |
 | `extractorDown` / `extractorFilter` / `extractorUp` | Flower extraction bar to DOWN, FILTER (pollen only), or UP |
-| `fire` | One full catapult shot |
+| `fire` | One full catapult shot, at the 4-ball power |
 
 To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subsystem's `registerNamedCommands()`.
 

@@ -8,6 +8,12 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * can loop over them.
  */
 public interface Subsystem {
+    /**
+     * Called once at INIT, after the hardware is set up. Only servos may move here (to hold the
+     * starting configuration); motors wait for {@link #start()}.
+     */
+    default void init() {}
+
     /** Called once when the driver presses START. Put "move to a safe starting state" code here. */
     default void start() {}
 

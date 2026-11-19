@@ -24,8 +24,8 @@ import java.util.function.Supplier;
  *
  * <pre>
  * GamepadControls controls = new GamepadControls()
- *         .whileActive(robot.intake.triggerControl(() -> gamepad1.left_trigger))
- *         .onPress(() -> gamepad1.left_bumper, robot.intake::toggleExtractor);
+ *         .whileActive(robot.intake.driverControl(() -> gamepad1.left_trigger, () -> gamepad1.left_bumper))
+ *         .onPress(() -> gamepad1.right_bumper, robot.intake::toggleExtractor);
  * controls.schedule(); // after START
  * </pre>
  *

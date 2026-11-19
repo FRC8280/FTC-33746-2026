@@ -14,6 +14,7 @@ import com.turtletracerlib.pathing.NamedCommands;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 /**
@@ -38,7 +39,10 @@ public class IntakeSubsystem implements Subsystem {
     public static final double TICKS_PER_OUTPUT_REV = 384.5;
 
     public static double TRIGGER_DEADBAND = 0.05;
-    public static double AUTO_INTAKE_POWER = 1.0;
+    /** The trigger counts as held past this. */
+    public static double INTAKE_TRIGGER_PRESS = 0.2;
+    /** The set speed the roller runs at, in TeleOp and in Auto. */
+    public static double INTAKE_POWER = 1.0;
     public static double REVERSE_POWER = -0.8;
 
     // Servo positions. Tune these with the robot on blocks so the bar can't hit anything.
@@ -110,9 +114,10 @@ public class IntakeSubsystem implements Subsystem {
         extractorRight.setPosition(servoPosition);
     }
 
-    // Servos are not moved in init; the bar goes to UP when the match starts.
+    // The bar goes to UP at INIT so it holds the starting configuration instead of dropping
+    // under gravity before the match starts.
     @Override
-    public void start() {
+    public void init() {
         setExtractor(Extractor.UP);
     }
 
@@ -123,11 +128,17 @@ public class IntakeSubsystem implements Subsystem {
 
     // ---------------------------------------------------------------- commands
 
-    /** TeleOp: roller power follows the trigger (0 = off, fully pressed = full speed). */
-    public Command triggerControl(DoubleSupplier trigger) {
+    /**
+     * TeleOp: hold the trigger to run the roller at INTAKE_POWER, hold reverse to run it backward
+     * (to clear a jam). Reverse wins if both are held.
+     */
+    public Command driverControl(DoubleSupplier trigger, BooleanSupplier reverse) {
         return infinite(() -> {
-            double value = trigger.getAsDouble();
-            setRollerPower(value > TRIGGER_DEADBAND ? value : 0);
+            if (reverse.getAsBoolean()) {
+                setRollerPower(REVERSE_POWER);
+            } else {
+                setRollerPower(trigger.getAsDouble() > INTAKE_TRIGGER_PRESS ? INTAKE_POWER : 0);
+            }
         })
                 .requiring(roller)
                 .setEnd(endCondition -> setRollerPower(0));
@@ -137,13 +148,13 @@ public class IntakeSubsystem implements Subsystem {
         return instant(() -> setRollerPower(power)).requiring(roller);
     }
 
-    /** Left bumper: UP goes to DOWN; DOWN or FILTER goes back UP. */
+    /** Right bumper: UP goes to DOWN; DOWN or FILTER goes back UP. */
     public Command toggleExtractor() {
         return instant(() -> setExtractor(extractorPosition == Extractor.UP ? Extractor.DOWN : Extractor.UP))
                 .requiring(extractor);
     }
 
-    /** A button: FILTER goes back UP; UP or DOWN goes to FILTER. */
+    /** X button: FILTER goes back UP; UP or DOWN goes to FILTER. */
     public Command toggleFilter() {
         return instant(() -> setExtractor(extractorPosition == Extractor.FILTER ? Extractor.UP : Extractor.FILTER))
                 .requiring(extractor);
@@ -155,7 +166,7 @@ public class IntakeSubsystem implements Subsystem {
 
     @Override
     public void registerNamedCommands() {
-        NamedCommands.registerCommand("intakeOn", () -> setRollerPower(AUTO_INTAKE_POWER));
+        NamedCommands.registerCommand("intakeOn", () -> setRollerPower(INTAKE_POWER));
         NamedCommands.registerCommand("intakeOff", () -> setRollerPower(0));
         NamedCommands.registerCommand("intakeReverse", () -> setRollerPower(REVERSE_POWER));
         NamedCommands.registerCommand("extractorDown", () -> setExtractor(Extractor.DOWN));

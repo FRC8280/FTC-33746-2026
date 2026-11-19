@@ -24,10 +24,12 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  * After START:
  *   Left stick          drive / strafe
  *   Right stick X       turn
- *   Left trigger        intake (harder press = faster)
- *   Left bumper         bar up: drop it to DOWN.  Bar down or at FILTER: retract it
- *   A                   bar to FILTER (pollen only).  Bar at FILTER: retract it
- *   Right trigger       fire the catapult (one shot per pull)
+ *   Left trigger        intake at a set speed (hold)
+ *   Left bumper         intake in reverse (hold; wins over the left trigger)
+ *   Right bumper        bar up: drop it to DOWN.  Bar down or at FILTER: retract it
+ *   X                   bar to FILTER (pollen only).  Bar at FILTER: retract it
+ *   Right trigger       fire with 4 balls loaded (one shot per pull)
+ *   Y / B / A           fire with 3 / 2 / 1 balls loaded (less power)
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
  *   Share               re-home the catapult
  *
@@ -60,6 +62,7 @@ public class MainTeleOp extends LinearOpMode {
         boolean useRecordedHeading = hasRecording;
 
         Robot robot = new Robot(hardwareMap, telemetry, alliance, Robot.autoEndPose());
+        robot.init(); // extraction bar to UP
 
         // Every driver control after START, in one place. The buttons before START are in the init loop below.
         GamepadControls controls = new GamepadControls()
@@ -68,15 +71,18 @@ public class MainTeleOp extends LinearOpMode {
                         () -> -gamepad1.left_stick_y,
                         () -> -gamepad1.left_stick_x,
                         () -> -gamepad1.right_stick_x))
-                // Left trigger: intake. Roller power = how far the trigger is pressed.
-                .whileActive(robot.intake.triggerControl(() -> gamepad1.left_trigger))
-                // Left bumper: drop / raise the flower extraction bar.
-                .onPress(() -> gamepad1.left_bumper, robot.intake::toggleExtractor)
-                // A: bar to FILTER (picks up pollen, lets nectar pass). A again or left bumper retracts it.
-                .onPress(() -> gamepad1.a, robot.intake::toggleFilter)
-                // Right trigger: fire the catapult, one shot per pull.
+                // Left trigger: hold to intake at a set speed. Left bumper: hold to run it in reverse.
+                .whileActive(robot.intake.driverControl(() -> gamepad1.left_trigger, () -> gamepad1.left_bumper))
+                // Right bumper: drop / raise the flower extraction bar.
+                .onPress(() -> gamepad1.right_bumper, robot.intake::toggleExtractor)
+                // X: bar to FILTER (picks up pollen, lets nectar pass). X again or right bumper retracts it.
+                .onPress(() -> gamepad1.x, robot.intake::toggleFilter)
+                // Fire, one shot per press. The button says how many balls are loaded, which sets the power.
                 .onPress(GamepadControls.trigger(() -> gamepad1.right_trigger, FIRE_TRIGGER_PRESS, FIRE_TRIGGER_RELEASE),
-                        robot.shooter::fire)
+                        () -> robot.shooter.fire(4))
+                .onPress(() -> gamepad1.y, () -> robot.shooter.fire(3))
+                .onPress(() -> gamepad1.b, () -> robot.shooter.fire(2))
+                .onPress(() -> gamepad1.a, () -> robot.shooter.fire(1))
                 // Options: set "driver forward" to where the robot faces now (field-centric only).
                 .onPress(() -> DriveSubsystem.FIELD_CENTRIC && gamepad1.options, robot.drive::setDriverForward)
                 // Share: re-home the catapult (drives the arm down to its stop and re-zeros).
