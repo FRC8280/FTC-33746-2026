@@ -43,9 +43,9 @@ public class IntakeSubsystem implements Subsystem {
 
     // Servo positions. Tune these with the robot on blocks so the bar can't hit anything.
     public static double EXTRACTOR_UP = 0.15;
-    public static double EXTRACTOR_DOWN = 0.65;
+    public static double EXTRACTOR_DOWN = 0.5;
     /** Placeholder: set it where pollen gets picked up and nectar doesn't. */
-    public static double EXTRACTOR_FILTER = 0.45;
+    public static double EXTRACTOR_FILTER = 0.33;
 
     public enum Extractor { UP, DOWN, FILTER }
 

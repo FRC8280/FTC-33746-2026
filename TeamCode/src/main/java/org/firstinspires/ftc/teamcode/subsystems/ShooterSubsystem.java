@@ -65,24 +65,24 @@ public class ShooterSubsystem implements Subsystem {
     public static double LAUNCH_POWER = 1.0;
     public static double RETRACT_POWER = -1.0;
     public static double RETRACT_SLOW_POWER = -0.3;
-    public static double HOLD_POWER = -0.2;
-    public static double HOME_POWER = -0.25;
+    public static double HOLD_POWER = 0;//-0.2;
+    public static double HOME_POWER = -0.36;//-0.25;
 
     // Tune: read "Catapult" ticks in telemetry while moving the arm by hand.
     // Telemetry also shows the arm angle, using TICKS_PER_OUTPUT_REV and ARM_GEAR_RATIO.
     /** About 144° of output-shaft travel. */
-    public static int LAUNCH_TICKS = 300;
+    public static int LAUNCH_TICKS = 125;
     /** Below this (about 38°), retract switches to RETRACT_SLOW_POWER. */
     public static int SLOWDOWN_TICKS = 80;
     /** About 10°. */
-    public static int HOME_TICKS = 20;
+    public static int HOME_TICKS = 16;
 
     /**
      * Homing is done when either motor draws at least this much. A stalled 5203 draws about
      * HOME_POWER x 9.2 A, so about 2.3 A at the default -0.25: this must be below that.
      * Tune: in the Shooter Test, set it between "amps while moving" and "amps on the stop".
      */
-    public static double HOME_CURRENT_AMPS = 1.5;
+    public static double HOME_CURRENT_AMPS = 6;//1.5;
 
     /**
      * Slower than this (ticks/second) counts as "not moving". Full speed is about 2,800 t/s;
