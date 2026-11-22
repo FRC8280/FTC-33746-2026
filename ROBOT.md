@@ -6,7 +6,7 @@ Built on the [Pedro Pathing Quickstart](https://github.com/Pedro-Pathing/Quickst
 |---|---|---|
 | Pedro Pathing (`revhub`, `tuning`) | 3.0.2 / 1.0.1 | Path following, Pinpoint localizer, tuning web page |
 | Ivy (`com.pedropathing.ivy:core` + `:pedro`) | 1.1.1 | Command scheduler. **1.1.x is the Pedro 3 build.** The old `com.pedropathing:ivy:1.0.0` only works with Pedro 2 |
-| TurtleTracerLib | v3.0.4 (JitPack) | Loads `.turt` files and runs event markers in Turtle Tracer exports |
+| TurtleTracerLib | v3.1.1 (JitPack) | Loads `.turt` files and runs event markers in Turtle Tracer exports |
 | Sloth (`dev.frozenmilk.sinister:Sloth`) + Load plugin | 0.3.2 | Fast deploys. Pedro's tuning library already depends on it |
 | Panels, Sloth build (`com.bylazar.sloth:fullpanels`) | 0.3.2+1.0.13 | Dashboard: telemetry, graphs, live-editable values |
 
