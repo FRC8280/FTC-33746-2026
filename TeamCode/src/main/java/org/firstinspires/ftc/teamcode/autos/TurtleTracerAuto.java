@@ -30,10 +30,15 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  *
  * This class handles everything around the routine: Scheduler reset, named commands for event
  * markers, the loop, saving the final pose and alliance for TeleOp, and shutting everything off.
+ *
+ * The same paths can run from either side of the field. During init the LEDs show alliance(),
+ * and X (red) / Y (blue) change the LED color to the alliance the robot is really on, without
+ * changing the paths. TeleOp gets both.
  */
 public abstract class TurtleTracerAuto extends LinearOpMode {
     protected Robot robot;
 
+    /** The side this Auto's paths are drawn for. Also the LED color unless X / Y change it in init. */
     protected abstract Alliance alliance();
 
     /**
@@ -66,11 +71,18 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
         String markerNames = String.join(", ", NamedCommands.getAllCommandNames());
 
         // Keep odometry running during init so you can check the start pose before the match.
-        // The LEDs show this auto's alliance color, a quick check that the right auto is selected.
+        // The LEDs show the alliance color, a quick check that the right auto and side are set.
+        Alliance ledAlliance = alliance();
         while (opModeInInit()) {
             robot.clearBulkCache();
             robot.drive.periodic();
+            if (gamepad1.x || gamepad1.y) {
+                ledAlliance = gamepad1.x ? Alliance.RED : Alliance.BLUE;
+                robot.leds.setAlliance(ledAlliance);
+            }
             robot.leds.show(LedSubsystem.Pattern.ALLIANCE);
+            telemetry.addData("Alliance (LEDs)", "%s   X = Red   Y = Blue", ledAlliance);
+            telemetry.addData("Paths drawn for", alliance());
             telemetry.addLine("Ready. The catapult homes itself at START.");
             telemetry.addData("Marker names", markerNames);
             robot.drive.telemetry(telemetry);
@@ -92,7 +104,7 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
                 robot.telemetry();
             }
         } finally {
-            Robot.saveAutoEnd(robot.drive.pose(), alliance());
+            Robot.saveAutoEnd(robot.drive.pose(), alliance(), ledAlliance);
             Scheduler.reset();
             robot.stop();
         }

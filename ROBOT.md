@@ -116,19 +116,25 @@ Printable control sheets: `docs/33746-Driver-Controls.pdf` (Xbox-style) and `doc
 
 ### Alliance and heading
 
-Every Auto records its alliance and final pose when it ends, including when it's stopped early.
+Every Auto records its final pose and two alliances when it ends, including when it's stopped early:
+
+- **Path side:** the side its paths are drawn for (`alliance()` in the Auto). The pose is in that side's
+  coordinates, even when the same paths run from the other side of the field. Only the heading handoff uses it.
+- **Alliance:** the alliance the robot is really on, shown on the LEDs (later, the AprilTag filter). It starts
+  as the path side; **X (red) / Y (blue) during the Auto's init** change it without changing the paths.
+
 The TeleOp init screen shows both. Before START:
 
 | Input | Action |
 |---|---|
-| X (square on a PS controller) | Alliance = red |
-| Y (triangle) | Alliance = blue |
+| X (square on a PS controller) | Alliance = red (LED color only; the heading handoff doesn't change) |
+| Y (triangle) | Alliance = blue (LED color only) |
 | A (cross) | Use / ignore the heading the Auto recorded |
 
 Driving is field-centric by default (`DriveSubsystem.FIELD_CENTRIC`):
 
-- **Heading from an Auto:** "forward" is `BLUE_DRIVER_FORWARD_DEG` or `RED_DRIVER_FORWARD_DEG` in `MainTeleOp`, the Pedro
-  field heading pointing away from that alliance's driver. Red drivers stand at the x = 0 edge of the Turtle Tracer field, so red is 0°. Blue drivers stand at x = 144, so blue is 180°.
+- **Heading from an Auto:** "forward" is `BLUE_DRIVER_FORWARD_DEG` or `RED_DRIVER_FORWARD_DEG` in `MainTeleOp`, picked by
+  the Auto's **path side**: the Pedro field heading pointing away from that side's driver. Red drivers stand at the x = 0 edge of the Turtle Tracer field, so red is 0°. Blue drivers stand at x = 144, so blue is 180°.
 - **No heading (no Auto, or ignored with A):** "forward" is the way the robot faces at START, so point it away from the driver.
   The alliance shows as Blue until X or Y is pressed.
 

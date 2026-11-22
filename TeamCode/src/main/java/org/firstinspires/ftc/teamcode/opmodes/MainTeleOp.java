@@ -33,8 +33,10 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
  *   Share               re-home the catapult
  *
- * The alliance and heading come from the last Auto. With a recorded heading, field-centric uses
- * the alliance's driver direction below. With none, the robot must face away from the driver at START.
+ * The alliance and heading come from the last Auto. The alliance sets the LED color; X / Y change it
+ * without touching the heading. With a recorded heading, field-centric uses the driver direction below
+ * for the side the Auto's paths are drawn for (the pose is in that side's coordinates, even when the
+ * same paths ran from the other side). With none, the robot must face away from the driver at START.
  */
 @Configurable
 @TeleOp(name = "TeleOp", group = "Competition")
@@ -45,8 +47,9 @@ public class MainTeleOp extends LinearOpMode {
     public static double FIRE_TRIGGER_RELEASE = 0.2;
 
     /**
-     * The Pedro field heading that points straight away from each alliance's driver.
-     * Red drivers stand at the x = 0 edge and look toward +x; blue drivers stand at x = 144 and look toward -x.
+     * The Pedro field heading that points straight away from each alliance's driver, in the coordinates
+     * of paths drawn for that side. Red drivers stand at the x = 0 edge and look toward +x; blue drivers
+     * stand at x = 144 and look toward -x.
      */
     public static double BLUE_DRIVER_FORWARD_DEG = 180;
     public static double RED_DRIVER_FORWARD_DEG = 0;
@@ -56,7 +59,8 @@ public class MainTeleOp extends LinearOpMode {
         Scheduler.reset();
 
         Alliance recordedAlliance = Robot.autoEndAlliance();
-        boolean hasRecording = recordedAlliance != null;
+        Alliance pathSide = Robot.autoEndPathSide();
+        boolean hasRecording = recordedAlliance != null && pathSide != null;
         Alliance alliance = hasRecording ? recordedAlliance : Alliance.BLUE;
         String allianceSource = hasRecording ? "from Auto" : "default, press X or Y";
         boolean useRecordedHeading = hasRecording;
@@ -108,8 +112,8 @@ public class MainTeleOp extends LinearOpMode {
 
             telemetry.addData("Alliance", "%s (%s)", alliance, allianceSource);
             if (useRecordedHeading) {
-                telemetry.addData("Heading", "%.1f° (from Auto)",
-                        AngleUnit.normalizeDegrees(Math.toDegrees(robot.drive.pose().heading())));
+                telemetry.addData("Heading", "%.1f° (from Auto, paths drawn for %s)",
+                        AngleUnit.normalizeDegrees(Math.toDegrees(robot.drive.pose().heading())), pathSide);
             } else {
                 telemetry.addData("Heading", "not set: face the robot away from the driver before START");
             }
@@ -127,8 +131,9 @@ public class MainTeleOp extends LinearOpMode {
         Robot.clearAutoEnd();
         robot.start(); // driver forward starts as the way the robot faces now
         if (useRecordedHeading) {
+            // The path side, not the LED alliance: the pose is in the path side's coordinates.
             robot.drive.setDriverForwardHeading(Math.toRadians(
-                    alliance == Alliance.RED ? RED_DRIVER_FORWARD_DEG : BLUE_DRIVER_FORWARD_DEG));
+                    pathSide == Alliance.RED ? RED_DRIVER_FORWARD_DEG : BLUE_DRIVER_FORWARD_DEG));
         }
         controls.schedule();
 

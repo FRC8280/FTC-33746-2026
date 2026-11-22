@@ -31,15 +31,22 @@ import java.util.List;
  */
 public class Robot {
     /**
-     * Where the last Auto ended and its alliance, waiting for the next TeleOp. Static fields live
-     * until the Robot Controller app restarts, so TeleOp clears them once it has started: a second
-     * TeleOp run must not start from where the first one ended.
+     * What the last Auto left for the next TeleOp. Static fields live until the Robot Controller
+     * app restarts, so TeleOp clears them once it has started: a second TeleOp run must not start
+     * from where the first one ended.
+     *
+     * Two alliances are kept because one set of paths can run from either side of the field:
+     *   pathSide  the side the Auto's paths are drawn for. The pose is in that side's coordinates,
+     *             so the field-centric heading handoff uses this.
+     *   alliance  the alliance the robot is actually on (the LED color, later the AprilTag filter).
      */
     private static Pose autoEndPose = null;
+    private static Alliance autoEndPathSide = null;
     private static Alliance autoEndAlliance = null;
 
-    public static void saveAutoEnd(Pose pose, Alliance alliance) {
+    public static void saveAutoEnd(Pose pose, Alliance pathSide, Alliance alliance) {
         autoEndPose = pose;
+        autoEndPathSide = pathSide;
         autoEndAlliance = alliance;
     }
 
@@ -48,7 +55,12 @@ public class Robot {
         return autoEndPose != null ? autoEndPose : Pose.zero();
     }
 
-    /** The last Auto's alliance, or null if no Auto has been recorded. Doesn't clear it. */
+    /** The side the last Auto's paths are drawn for, or null if no Auto has been recorded. */
+    public static Alliance autoEndPathSide() {
+        return autoEndPathSide;
+    }
+
+    /** The alliance the last Auto ran for (its LED color), or null if no Auto has been recorded. */
     public static Alliance autoEndAlliance() {
         return autoEndAlliance;
     }
@@ -59,6 +71,7 @@ public class Robot {
      */
     public static void clearAutoEnd() {
         autoEndPose = null;
+        autoEndPathSide = null;
         autoEndAlliance = null;
     }
 
