@@ -37,7 +37,7 @@ vision/LimelightCamera.java   Limelight 3A AprilTag reader (test OpMode only for
 | Motor | `leftFront`, `rightFront`, `leftBack`, `rightBack` | Drive: goBILDA 5203, 13.7:1, 435 RPM. Directions are set by the Mecanum Tuner |
 | Motor | `intake` | goBILDA 5203, 13.7:1, 435 RPM (384.5 ticks/rev). Positive power pulls game pieces in |
 | Motor | `catapult1`, `catapult2` | goBILDA 5203, 26.9:1, 223 RPM (751.8 ticks/rev). Positive power launches |
-| Servo | `extractorLeft`, `extractorRight` | Right one is reversed in code. Three positions: `EXTRACTOR_UP`, `EXTRACTOR_DOWN`, `EXTRACTOR_FILTER` in `IntakeSubsystem` |
+| Servo | `extractorLeft`, `extractorRight` | Right one is reversed in code. Three positions per servo in `IntakeSubsystem`: `LEFT_UP` / `LEFT_DOWN` / `LEFT_FILTER` and `RIGHT_UP` / `RIGHT_DOWN` / `RIGHT_FILTER` |
 | I²C | `pinpoint` | goBILDA Pinpoint Odometry Computer |
 | I²C | `prism` | "goBILDA® Prism RGB LED Driver" (optional: the code runs without it) |
 | Ethernet | `limelight` | Limelight 3A |
@@ -59,7 +59,7 @@ what to check written at the top of its file and shown on screen.
 |---|---|
 | **1. Hardware Check** | Every name above against the Robot Configuration, all at once: OK / MISSING / WRONG TYPE. Then live encoder counts for every motor and the Pinpoint pods. Nothing moves |
 | **2a. Drive Test** | One wheel at a time (X / Y / A / B): right wheel, spins forward, encoder counts up. Then stick driving and the odometry pose, before any Pedro tuning |
-| **2b. Intake Test** | Roller in / out, the real bar controls, and dpad nudges to find `EXTRACTOR_UP` / `DOWN` / `FILTER` without redeploying |
+| **2b. Intake Test** | Roller in / out, the real bar controls, and dpad nudges (right bumper picks both, left or right servo) to find each servo's UP / DOWN / FILTER without redeploying |
 | **2c. LED Test** | Steps through every LED pattern and both alliance colors |
 | **2d. Shooter Test** | Arm starts free to move by hand. Zero (Y), jog (right stick), home (Share), and single shots. Shows ticks, speed, amps while moving vs. on the stop, and the highest point of each shot |
 | **3. Pedro tuning** | The Pedro tuning web page (below) |
@@ -75,7 +75,7 @@ Numbers found in a test only last for that run. Copy them into the code when the
   The test OpModes only use the Driver Station.
 - **Configurables:** every tuning value in `IntakeSubsystem`, `ShooterSubsystem`, `LedSubsystem`, `DriveSubsystem`,
   `MainTeleOp`, the Drive Test, and the Shooter Test can be changed live from Panels while an OpMode runs,
-  for example `LAUNCH_TICKS`, `EXTRACTOR_FILTER`, `HOME_CURRENT_AMPS`, `FIRE_TRIGGER_RELEASE`.
+  for example `LAUNCH_TICKS`, `LEFT_FILTER`, `HOME_CURRENT_AMPS`, `FIRE_TRIGGER_RELEASE`.
   **Changes made in Panels are lost when the app restarts.** Copy the good values into the code.
   (These are the classes marked `@Configurable`. `pedro/Constants` isn't: paste tuner output there instead.)
 

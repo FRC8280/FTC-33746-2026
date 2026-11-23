@@ -45,11 +45,17 @@ public class IntakeSubsystem implements Subsystem {
     public static double INTAKE_POWER = 1.0;
     public static double REVERSE_POWER = -0.8;
 
-    // Servo positions. Tune these with the robot on blocks so the bar can't hit anything.
-    public static double EXTRACTOR_UP = 0.15;
-    public static double EXTRACTOR_DOWN = 0.5;
-    /** Placeholder: set it where pollen gets picked up and nectar doesn't. */
-    public static double EXTRACTOR_FILTER = 0.33;
+    // Servo positions, one set per servo so small differences between the two can be tuned out.
+    // Tune them with the robot on blocks (2b. Intake Test) so the bar can't hit anything.
+    // The right servo is reversed in code, so its numbers should land close to the left's.
+    public static double LEFT_UP = 0.15;
+    public static double LEFT_DOWN = 0.5;
+    /** Where pollen gets picked up and nectar doesn't. */
+    public static double LEFT_FILTER = 0.33;
+
+    public static double RIGHT_UP = 0.15;
+    public static double RIGHT_DOWN = 0.5;
+    public static double RIGHT_FILTER = 0.33;
 
     public enum Extractor { UP, DOWN, FILTER }
 
@@ -73,7 +79,7 @@ public class IntakeSubsystem implements Subsystem {
 
         extractorLeft = hardwareMap.get(Servo.class, EXTRACTOR_LEFT);
         extractorRight = hardwareMap.get(Servo.class, EXTRACTOR_RIGHT);
-        // The servos face each other, so one is reversed and both can use the same positions.
+        // The servos face each other, so one is reversed and their positions stay close to each other.
         extractorRight.setDirection(Servo.Direction.REVERSE);
     }
 
@@ -87,31 +93,38 @@ public class IntakeSubsystem implements Subsystem {
 
     public void setExtractor(Extractor position) {
         extractorPosition = position;
-        double servoPosition;
         switch (position) {
             case DOWN:
-                servoPosition = EXTRACTOR_DOWN;
+                setExtractorServos(LEFT_DOWN, RIGHT_DOWN);
                 break;
             case FILTER:
-                servoPosition = EXTRACTOR_FILTER;
+                setExtractorServos(LEFT_FILTER, RIGHT_FILTER);
                 break;
             case UP:
             default:
-                servoPosition = EXTRACTOR_UP;
+                setExtractorServos(LEFT_UP, RIGHT_UP);
                 break;
         }
-        extractorLeft.setPosition(servoPosition);
-        extractorRight.setPosition(servoPosition);
     }
 
     public Extractor extractorPosition() {
         return extractorPosition;
     }
 
-    /** For the Intake Test only: put both servos at a raw position to find UP / DOWN / FILTER. */
-    public void setExtractorServos(double servoPosition) {
-        extractorLeft.setPosition(servoPosition);
-        extractorRight.setPosition(servoPosition);
+    /** Puts each servo at a raw position. The Intake Test uses it to find UP / DOWN / FILTER. */
+    public void setExtractorServos(double left, double right) {
+        extractorLeft.setPosition(left);
+        extractorRight.setPosition(right);
+    }
+
+    /** The last position sent to the left servo. */
+    public double leftServoPosition() {
+        return extractorLeft.getPosition();
+    }
+
+    /** The last position sent to the right servo. */
+    public double rightServoPosition() {
+        return extractorRight.getPosition();
     }
 
     // The bar goes to UP at INIT so it holds the starting configuration instead of dropping
@@ -180,6 +193,7 @@ public class IntakeSubsystem implements Subsystem {
         telemetry.addData("Intake", "power %.2f  %.0f RPM  ticks %d",
                 intakeMotor.getPower(), intakeMotor.getVelocity() / TICKS_PER_OUTPUT_REV * 60,
                 intakeMotor.getCurrentPosition());
-        telemetry.addData("Extractor", extractorPosition);
+        telemetry.addData("Extractor", "%s  (L %.2f  R %.2f)",
+                extractorPosition, leftServoPosition(), rightServoPosition());
     }
 }
