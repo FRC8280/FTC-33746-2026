@@ -161,13 +161,27 @@ public class IntakeSubsystem implements Subsystem {
         return instant(() -> setRollerPower(power)).requiring(roller);
     }
 
-    /** Right bumper: UP goes to DOWN; DOWN or FILTER goes back UP. */
+    /**
+     * TeleOp: the bar is down only while a button is held. Hold {@code down} for DOWN, hold
+     * {@code filter} for FILTER, release both and it goes back UP. DOWN wins if both are held.
+     * The servos are only sent a new position when the target changes.
+     */
+    public Command holdControl(BooleanSupplier down, BooleanSupplier filter) {
+        return infinite(() -> {
+            Extractor target = down.getAsBoolean() ? Extractor.DOWN
+                    : filter.getAsBoolean() ? Extractor.FILTER
+                    : Extractor.UP;
+            if (target != extractorPosition) setExtractor(target);
+        }).requiring(extractor);
+    }
+
+    /** Intake Test: UP goes to DOWN; DOWN or FILTER goes back UP. */
     public Command toggleExtractor() {
         return instant(() -> setExtractor(extractorPosition == Extractor.UP ? Extractor.DOWN : Extractor.UP))
                 .requiring(extractor);
     }
 
-    /** X button: FILTER goes back UP; UP or DOWN goes to FILTER. */
+    /** Intake Test: FILTER goes back UP; UP or DOWN goes to FILTER. */
     public Command toggleFilter() {
         return instant(() -> setExtractor(extractorPosition == Extractor.FILTER ? Extractor.UP : Extractor.FILTER))
                 .requiring(extractor);

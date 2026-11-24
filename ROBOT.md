@@ -59,7 +59,7 @@ what to check written at the top of its file and shown on screen.
 |---|---|
 | **1. Hardware Check** | Every name above against the Robot Configuration, all at once: OK / MISSING / WRONG TYPE. Then live encoder counts for every motor and the Pinpoint pods. Nothing moves |
 | **2a. Drive Test** | One wheel at a time (X / Y / A / B): right wheel, spins forward, encoder counts up. Then stick driving and the odometry pose, before any Pedro tuning |
-| **2b. Intake Test** | Roller in / out, the real bar controls, and dpad nudges (right bumper picks both, left or right servo) to find each servo's UP / DOWN / FILTER without redeploying |
+| **2b. Intake Test** | Roller in / out, bar toggles, and dpad nudges (right bumper picks both, left or right servo) to find each servo's UP / DOWN / FILTER without redeploying |
 | **2c. LED Test** | Steps through every LED pattern and both alliance colors |
 | **2d. Shooter Test** | Arm starts free to move by hand. Zero (Y), jog (right stick), home (Share), and single shots. Shows ticks, speed, amps while moving vs. on the stop, and the highest point of each shot |
 | **3. Pedro tuning** | The Pedro tuning web page (below) |
@@ -99,8 +99,8 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 | Left stick / right stick X | Drive, strafe / turn |
 | Left trigger | Hold: intake at a set speed (`INTAKE_POWER`). Counts as held past 20% (`INTAKE_TRIGGER_PRESS`) |
 | Left bumper | Hold: intake in reverse (`REVERSE_POWER`), to clear a jam. Wins over the left trigger |
-| Right bumper | Bar up: drop it to DOWN. Bar at DOWN or FILTER: retract it |
-| X | Bar to FILTER (picks up the smaller pollen, lets the larger nectar pass). Bar at FILTER: retract it. Works from DOWN too |
+| Right bumper | Hold: bar DOWN. Release: bar back UP |
+| X | Hold: bar at FILTER (picks up the smaller pollen, lets the larger nectar pass). Release: bar back UP. Right bumper wins if both are held |
 | Right trigger | Fire with **4 balls** loaded (launch, retract, hold). One shot per pull: counts as pulled past 50%, and must be let out below 20% before it can fire again (`FIRE_TRIGGER_PRESS` / `FIRE_TRIGGER_RELEASE` in `MainTeleOp`) |
 | Y / B / A | Fire with **3 / 2 / 1** balls loaded: a little less power for a lighter load |
 | Options | Field-centric only: make "forward" the way the robot faces now |

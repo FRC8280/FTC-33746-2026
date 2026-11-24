@@ -17,7 +17,8 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *
  *   Left trigger           roller in       (check: game pieces go in, ticks count UP)
  *   Right trigger          roller out
- *   Left bumper / A        the real TeleOp bar controls (DOWN toggle / FILTER toggle)
+ *   Left bumper / A        toggle the bar to DOWN / FILTER and back (TeleOp holds instead; a toggle
+ *                          leaves the bar in place while you nudge it)
  *
  * Finding the three bar positions for each servo (no redeploy needed):
  *   Right bumper           pick which servo the dpad moves: BOTH, LEFT, RIGHT

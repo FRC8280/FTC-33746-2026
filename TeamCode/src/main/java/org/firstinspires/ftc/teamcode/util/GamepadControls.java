@@ -17,15 +17,15 @@ import java.util.function.Supplier;
  *
  * <ul>
  *   <li>{@link #whileActive}: a command that runs every loop for the whole match,
- *       for sticks and analog triggers (drive, intake).</li>
+ *       for sticks, analog triggers and held buttons (drive, intake, extraction bar).</li>
  *   <li>{@link #onPress}: schedule a command on the frame a button goes from released
- *       to pressed (fire, toggle the bar).</li>
+ *       to pressed (fire, re-home).</li>
  * </ul>
  *
  * <pre>
  * GamepadControls controls = new GamepadControls()
  *         .whileActive(robot.intake.driverControl(() -> gamepad1.left_trigger, () -> gamepad1.left_bumper))
- *         .onPress(() -> gamepad1.right_bumper, robot.intake::toggleExtractor);
+ *         .onPress(() -> gamepad1.share, robot.shooter::home);
  * controls.schedule(); // after START
  * </pre>
  *

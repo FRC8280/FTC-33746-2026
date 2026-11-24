@@ -26,8 +26,8 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Right stick X       turn
  *   Left trigger        intake at a set speed (hold)
  *   Left bumper         intake in reverse (hold; wins over the left trigger)
- *   Right bumper        bar up: drop it to DOWN.  Bar down or at FILTER: retract it
- *   X                   bar to FILTER (pollen only).  Bar at FILTER: retract it
+ *   Right bumper        hold: bar DOWN.  Release: bar UP
+ *   X                   hold: bar at FILTER (pollen only).  Release: bar UP.  Right bumper wins if both are held
  *   Right trigger       fire with 4 balls loaded (one shot per pull)
  *   Y / B / A           fire with 3 / 2 / 1 balls loaded (less power)
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
@@ -77,10 +77,9 @@ public class MainTeleOp extends LinearOpMode {
                         () -> -gamepad1.right_stick_x))
                 // Left trigger: hold to intake at a set speed. Left bumper: hold to run it in reverse.
                 .whileActive(robot.intake.driverControl(() -> gamepad1.left_trigger, () -> gamepad1.left_bumper))
-                // Right bumper: drop / raise the flower extraction bar.
-                .onPress(() -> gamepad1.right_bumper, robot.intake::toggleExtractor)
-                // X: bar to FILTER (picks up pollen, lets nectar pass). X again or right bumper retracts it.
-                .onPress(() -> gamepad1.x, robot.intake::toggleFilter)
+                // Flower extraction bar, down only while held. Right bumper: DOWN. X: FILTER (picks up
+                // pollen, lets nectar pass). Release both: UP.
+                .whileActive(robot.intake.holdControl(() -> gamepad1.right_bumper, () -> gamepad1.x))
                 // Fire, one shot per press. The button says how many balls are loaded, which sets the power.
                 .onPress(GamepadControls.trigger(() -> gamepad1.right_trigger, FIRE_TRIGGER_PRESS, FIRE_TRIGGER_RELEASE),
                         () -> robot.shooter.fire(4))
