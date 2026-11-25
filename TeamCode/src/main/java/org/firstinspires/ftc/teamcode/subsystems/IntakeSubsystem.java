@@ -142,15 +142,17 @@ public class IntakeSubsystem implements Subsystem {
     // ---------------------------------------------------------------- commands
 
     /**
-     * TeleOp: hold the trigger to run the roller at INTAKE_POWER, hold reverse to run it backward
-     * (to clear a jam). Reverse wins if both are held.
+     * TeleOp: hold the trigger, or hold {@code alsoRun} (the bar buttons), to run the roller at
+     * INTAKE_POWER. Hold reverse to run it backward (to clear a jam). Reverse wins over both.
      */
-    public Command driverControl(DoubleSupplier trigger, BooleanSupplier reverse) {
+    public Command driverControl(DoubleSupplier trigger, BooleanSupplier reverse, BooleanSupplier alsoRun) {
         return infinite(() -> {
             if (reverse.getAsBoolean()) {
                 setRollerPower(REVERSE_POWER);
+            } else if (trigger.getAsDouble() > INTAKE_TRIGGER_PRESS || alsoRun.getAsBoolean()) {
+                setRollerPower(INTAKE_POWER);
             } else {
-                setRollerPower(trigger.getAsDouble() > INTAKE_TRIGGER_PRESS ? INTAKE_POWER : 0);
+                setRollerPower(0);
             }
         })
                 .requiring(roller)

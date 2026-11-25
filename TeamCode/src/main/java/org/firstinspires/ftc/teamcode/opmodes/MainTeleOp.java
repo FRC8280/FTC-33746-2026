@@ -26,8 +26,9 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Right stick X       turn
  *   Left trigger        intake at a set speed (hold)
  *   Left bumper         intake in reverse (hold; wins over the left trigger)
- *   Right bumper        hold: bar DOWN.  Release: bar UP
- *   X                   hold: bar at FILTER (pollen only).  Release: bar UP.  Right bumper wins if both are held
+ *   Right bumper        hold: bar DOWN and intake runs.  Release: bar UP, intake stops
+ *   X                   hold: bar at FILTER (pollen only) and intake runs.  Release: bar UP, intake stops.
+ *                       Right bumper wins if both are held.  Left bumper (reverse) wins over all of them.
  *   Right trigger       fire with 4 balls loaded (one shot per pull)
  *   Y / B / A           fire with 3 / 2 / 1 balls loaded (less power)
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
@@ -76,7 +77,9 @@ public class MainTeleOp extends LinearOpMode {
                         () -> -gamepad1.left_stick_x,
                         () -> -gamepad1.right_stick_x))
                 // Left trigger: hold to intake at a set speed. Left bumper: hold to run it in reverse.
-                .whileActive(robot.intake.driverControl(() -> gamepad1.left_trigger, () -> gamepad1.left_bumper))
+                // The bar buttons (right bumper, X) run the intake too.
+                .whileActive(robot.intake.driverControl(() -> gamepad1.left_trigger, () -> gamepad1.left_bumper,
+                        () -> gamepad1.right_bumper || gamepad1.x))
                 // Flower extraction bar, down only while held. Right bumper: DOWN. X: FILTER (picks up
                 // pollen, lets nectar pass). Release both: UP.
                 .whileActive(robot.intake.holdControl(() -> gamepad1.right_bumper, () -> gamepad1.x))

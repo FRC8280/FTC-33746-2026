@@ -98,9 +98,9 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 |---|---|
 | Left stick / right stick X | Drive, strafe / turn |
 | Left trigger | Hold: intake at a set speed (`INTAKE_POWER`). Counts as held past 20% (`INTAKE_TRIGGER_PRESS`) |
-| Left bumper | Hold: intake in reverse (`REVERSE_POWER`), to clear a jam. Wins over the left trigger |
-| Right bumper | Hold: bar DOWN. Release: bar back UP |
-| X | Hold: bar at FILTER (picks up the smaller pollen, lets the larger nectar pass). Release: bar back UP. Right bumper wins if both are held |
+| Left bumper | Hold: intake in reverse (`REVERSE_POWER`), to clear a jam. Wins over the left trigger, right bumper and X |
+| Right bumper | Hold: bar DOWN **and the intake runs** (`INTAKE_POWER`). Release: bar back UP, intake stops |
+| X | Hold: bar at FILTER (picks up the smaller pollen, lets the larger nectar pass) **and the intake runs**. Release: bar back UP, intake stops. Right bumper wins if both are held |
 | Right trigger | Fire with **4 balls** loaded (launch, retract, hold). One shot per pull: counts as pulled past 50%, and must be let out below 20% before it can fire again (`FIRE_TRIGGER_PRESS` / `FIRE_TRIGGER_RELEASE` in `MainTeleOp`) |
 | Y / B / A | Fire with **3 / 2 / 1** balls loaded: a little less power for a lighter load |
 | Options | Field-centric only: make "forward" the way the robot faces now |
@@ -112,7 +112,7 @@ X, Y and A also have jobs before START (below); those only work before START.
 The extraction bar moves to UP at INIT, in TeleOp and every Auto, so it holds the starting configuration.
 Nothing else moves until START.
 
-Printable control sheets: `docs/33746-Driver-Controls.pdf` (Xbox-style) and `docs/33746-Driver-Controls-PS4.pdf`.
+Printable control sheets: `docs/33746-Driver-Controls.pdf` (Xbox-style), `docs/33746-Driver-Controls-PS4.pdf` and `docs/33746-Driver-Controls-PS5.pdf` (DualSense).
 
 ### Alliance and heading
 
