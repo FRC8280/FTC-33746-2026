@@ -8,31 +8,48 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.vision.LimelightCamera;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * The Limelight 3A, filtered to the AprilTag for the alliance the robot is really on.
+ * The Limelight 3A, filtered to the AprilTags of the alliance the robot is really on.
  *
- * Only that tag counts. Tags for the other alliance (and any other tag) are ignored, so the aim
- * can't lock onto the wrong goal. The alliance comes from the TeleOp / Auto init buttons
- * (X red, Y blue) through {@link org.firstinspires.ftc.teamcode.Robot#setAlliance}.
+ * BIOBUZZ (Competition Manual TU10, section 9.9): each alliance's HIVE has two CELLS, and the
+ * bottom of each CELL carries a cluster of four 36h11 tags facing down toward the tiles.
+ *   Red   30-33 (CELL on the far side from the audience), 34-37 (audience side)
+ *   Blue  38-41 (audience side), 42-45 (far side)
+ * Tags are numbered in fours, so a tag's cluster (CELL) is id / 4.
  *
- * If no Limelight is in the Robot Configuration, this does nothing and reports no tag, so the
- * rest of the robot still runs.
+ * The aim target is the center of one cluster: the plain average left/right angle of the
+ * alliance's tags in view from the same CELL. With a side-by-side pair in view, that's halfway
+ * between them; with a single tag, it's that tag. The tags face down, so from the floor the cluster you see is
+ * under the CELL tipped up, the one to launch into. If both are in view, the bigger one wins.
+ * The other alliance's tags are ignored.
+ *
+ * The alliance comes from the TeleOp / Auto init buttons (X red, Y blue) through
+ * {@link org.firstinspires.ftc.teamcode.Robot#setAlliance}. With no Limelight in the
+ * Robot Configuration this does nothing and reports no tag, so the rest of the robot still runs.
  */
 @Configurable
 public class VisionSubsystem implements Subsystem {
-    /**
-     * The AprilTag ID to aim at for each alliance. -1 means "not set yet": then the biggest tag
-     * in view is used, whatever its ID, and telemetry warns about it.
-     */
-    public static int BLUE_TAG_ID = -1;
-    public static int RED_TAG_ID = -1;
+    public static int RED_FIRST_TAG = 30;
+    public static int RED_LAST_TAG = 37;
+    public static int BLUE_FIRST_TAG = 38;
+    public static int BLUE_LAST_TAG = 45;
 
-    /** A frame older than this doesn't count (the camera stopped sending, or the tag left the view). */
+    /** A frame older than this doesn't count (the camera stopped sending, or the tags left the view). */
     public static long MAX_FRAME_AGE_MS = 100;
+
+    /** The alliance's cluster in one frame: which tags, and where its center is. */
+    public static class Target {
+        public final List<Integer> ids = new ArrayList<>();
+        public double xDegrees;
+        public double areaPercent;
+    }
 
     private final LimelightCamera camera;
     private Alliance alliance;
-    private LimelightCamera.TagReading lastTag = null;
+    private Target lastTarget = null;
 
     public VisionSubsystem(HardwareMap hardwareMap, Alliance alliance) {
         this.alliance = alliance;
@@ -49,37 +66,49 @@ public class VisionSubsystem implements Subsystem {
         return camera != null;
     }
 
-    /** The tag ID for the current alliance, or -1 if it hasn't been set. */
-    public int targetTagId() {
-        return alliance == Alliance.RED ? RED_TAG_ID : BLUE_TAG_ID;
+    private boolean isAllianceTag(int id) {
+        return alliance == Alliance.RED
+                ? id >= RED_FIRST_TAG && id <= RED_LAST_TAG
+                : id >= BLUE_FIRST_TAG && id <= BLUE_LAST_TAG;
     }
 
-    /** The alliance's tag in the newest frame, or null if it isn't in view. */
-    public LimelightCamera.TagReading targetTag() {
+    /** The alliance's cluster in the newest frame (the bigger one if two are in view), or null. */
+    public Target target() {
         if (camera == null) return null;
         long age = camera.staleness();
         if (age < 0 || age > MAX_FRAME_AGE_MS) return null;
 
-        int wanted = targetTagId();
-        LimelightCamera.TagReading best = null;
+        // Group the alliance's tags by CELL (4 tags per cell).
+        java.util.Map<Integer, Target> byCell = new java.util.HashMap<>();
         for (LimelightCamera.TagReading tag : camera.visibleTags()) {
-            if (wanted >= 0 ? tag.id == wanted : best == null || tag.areaPercent > best.areaPercent) {
-                best = tag;
+            if (!isAllianceTag(tag.id)) continue;
+            Target t = byCell.get(tag.id / 4);
+            if (t == null) {
+                t = new Target();
+                byCell.put(tag.id / 4, t);
             }
+            t.ids.add(tag.id);
+            t.xDegrees += tag.xDegrees;
+            t.areaPercent += tag.areaPercent;
+        }
+        Target best = null;
+        for (Target t : byCell.values()) {
+            t.xDegrees /= t.ids.size(); // halfway between the tags in view
+            if (best == null || t.areaPercent > best.areaPercent) best = t;
         }
         return best;
     }
 
     /**
-     * How far the alliance's tag is from the crosshair, left/right, in degrees. Positive = the tag
-     * is to the right. NaN when the tag isn't in view.
+     * How far the center of the alliance's tag cluster is from the crosshair, left/right, in degrees.
+     * Positive = to the right. NaN when none of the alliance's tags are in view.
      */
     public double targetXDegrees() {
-        LimelightCamera.TagReading tag = targetTag();
-        return tag == null ? Double.NaN : tag.xDegrees;
+        Target t = target();
+        return t == null ? Double.NaN : t.xDegrees;
     }
 
-    // Started at INIT so the driver can check the tag is seen before the match.
+    // Started at INIT so the driver can check the tags are seen before the match.
     @Override
     public void init() {
         if (camera != null) camera.start();
@@ -87,7 +116,7 @@ public class VisionSubsystem implements Subsystem {
 
     @Override
     public void periodic() {
-        lastTag = targetTag();
+        lastTarget = target();
     }
 
     @Override
@@ -98,15 +127,13 @@ public class VisionSubsystem implements Subsystem {
     @Override
     public void telemetry(Telemetry telemetry) {
         if (camera == null) {
-            telemetry.addData("Tag", "no Limelight in the configuration");
+            telemetry.addData("Tags", "no Limelight in the configuration");
             return;
         }
-        int id = targetTagId();
-        String which = id >= 0 ? "tag " + id : "ANY tag (set " + alliance + "_TAG_ID)";
-        if (lastTag == null) {
-            telemetry.addData("Tag", "%s %s: not in view", alliance, which);
+        if (lastTarget == null) {
+            telemetry.addData("Tags", "%s: none in view", alliance);
         } else {
-            telemetry.addData("Tag", "%s %s: seen tag %d, x %.1f°", alliance, which, lastTag.id, lastTag.xDegrees);
+            telemetry.addData("Tags", "%s: %s in view, center x %.1f°", alliance, lastTarget.ids, lastTarget.xDegrees);
         }
     }
 }

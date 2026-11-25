@@ -241,15 +241,24 @@ To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subs
 It doesn't move the robot and doesn't use botpose or localization. Set up an AprilTag pipeline in slot 0 in
 the Limelight web UI first.
 
-`VisionSubsystem` is part of `Robot`. It starts the camera at INIT and only reports the AprilTag for the alliance
-the robot is on (`BLUE_TAG_ID` / `RED_TAG_ID`). **Both are -1 until set:** then it takes the biggest tag in view,
-whatever its ID, and telemetry says "ANY tag". Read the IDs with the Limelight Tag Test and set them in Panels,
-then in `VisionSubsystem.java`. The TeleOp shows the tag status before START too. Without a Limelight in the
-configuration the robot still runs; aiming just never starts.
+`VisionSubsystem` is part of `Robot`. It starts the camera at INIT and only reports the AprilTags of the alliance
+the robot is on. BIOBUZZ tags (Competition Manual §9.9) are 36h11, 3.25 in., in clusters of four on the bottom face
+of each HIVE CELL, facing down toward the tiles:
+
+| Alliance | Far side from audience | Audience side |
+|---|---|---|
+| Red (30–37) | 30–33 | 34–37 |
+| Blue (38–45) | 42–45 | 38–41 |
+
+The aim target is the center of the alliance's tags in view from one CELL: halfway between a side-by-side pair,
+or the tag itself if only one is seen. If both CELLS' tags are in view, the bigger cluster wins. The tags face down,
+so the **Limelight must tilt up** enough to see the underside of the CELLS from where the robot shoots. The TeleOp
+shows which tags are in view before START. Without a Limelight in the configuration the robot still runs; aiming
+just never starts.
 
 ### Aim at the AprilTag (X / Square)
 
-X (Square) starts it only if the alliance's tag is in view. The robot turns until the tag is within
+X (Square) starts it only if one of the alliance's tags is in view. The robot turns until the tag center is within
 `AIM_TOLERANCE_DEG` (1°) of the crosshair, held for a few loops, then the right stick gets the turning back.
 The left stick keeps driving the whole time. It also stops on: right stick past `AIM_ABORT_STICK` (20%), losing the
 tag before the first reading, or `AIM_TIMEOUT_MS` (3 s). "Aim" in telemetry says how it ended.
