@@ -164,15 +164,13 @@ public class IntakeSubsystem implements Subsystem {
     }
 
     /**
-     * TeleOp: the bar is down only while a button is held. Hold {@code down} for DOWN, hold
-     * {@code filter} for FILTER, release both and it goes back UP. DOWN wins if both are held.
-     * The servos are only sent a new position when the target changes.
+     * TeleOp: the bar is DOWN only while the button is held, UP when it's released. (FILTER is
+     * Auto only now, through the extractorFilter marker.) The servos are only sent a new position
+     * when the target changes.
      */
-    public Command holdControl(BooleanSupplier down, BooleanSupplier filter) {
+    public Command holdControl(BooleanSupplier down) {
         return infinite(() -> {
-            Extractor target = down.getAsBoolean() ? Extractor.DOWN
-                    : filter.getAsBoolean() ? Extractor.FILTER
-                    : Extractor.UP;
+            Extractor target = down.getAsBoolean() ? Extractor.DOWN : Extractor.UP;
             if (target != extractorPosition) setExtractor(target);
         }).requiring(extractor);
     }

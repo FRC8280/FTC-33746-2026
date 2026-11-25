@@ -26,13 +26,12 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Right stick X       turn
  *   Left trigger        intake at a set speed (hold)
  *   Left bumper         intake in reverse (hold; wins over the left trigger)
- *   Right bumper        hold: bar DOWN and intake runs.  Release: bar UP, intake stops
- *   X                   hold: bar at FILTER (pollen only) and intake runs.  Release: bar UP, intake stops.
- *                       Right bumper wins if both are held.  Left bumper (reverse) wins over all of them.
+ *   Right bumper        hold: bar DOWN and intake runs.  Release: bar UP, intake stops.
+ *                       Left bumper (reverse) wins over it and the left trigger.
+ *   X (Square)          turn to face this alliance's AprilTag (PID). Left stick still drives.
+ *                       Right stick past 20% cancels it
  *   Right trigger       fire with 4 balls loaded (one shot per pull)
  *   Y / B / A           fire with 3 / 2 / 1 balls loaded (less power)
- *   Dpad up             turn to face this alliance's AprilTag (PID). Left stick still drives.
- *                       Right stick past 20% cancels it
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
  *   Share               re-home the catapult
  *
@@ -79,21 +78,20 @@ public class MainTeleOp extends LinearOpMode {
                         () -> -gamepad1.left_stick_x,
                         () -> -gamepad1.right_stick_x))
                 // Left trigger: hold to intake at a set speed. Left bumper: hold to run it in reverse.
-                // The bar buttons (right bumper, X) run the intake too.
+                // The bar button (right bumper) runs the intake too.
                 .whileActive(robot.intake.driverControl(() -> gamepad1.left_trigger, () -> gamepad1.left_bumper,
-                        () -> gamepad1.right_bumper || gamepad1.x))
-                // Flower extraction bar, down only while held. Right bumper: DOWN. X: FILTER (picks up
-                // pollen, lets nectar pass). Release both: UP.
-                .whileActive(robot.intake.holdControl(() -> gamepad1.right_bumper, () -> gamepad1.x))
+                        () -> gamepad1.right_bumper))
+                // Right bumper: flower extraction bar DOWN while held, UP on release.
+                .whileActive(robot.intake.holdControl(() -> gamepad1.right_bumper))
+                // X (Square): turn to face the alliance's AprilTag. The right stick past AIM_ABORT_STICK cancels.
+                .onPress(() -> gamepad1.x, () -> robot.drive.aimAtTag(robot.vision::targetXDegrees,
+                        () -> Math.hypot(gamepad1.right_stick_x, gamepad1.right_stick_y) > DriveSubsystem.AIM_ABORT_STICK))
                 // Fire, one shot per press. The button says how many balls are loaded, which sets the power.
                 .onPress(GamepadControls.trigger(() -> gamepad1.right_trigger, FIRE_TRIGGER_PRESS, FIRE_TRIGGER_RELEASE),
                         () -> robot.shooter.fire(4))
                 .onPress(() -> gamepad1.y, () -> robot.shooter.fire(3))
                 .onPress(() -> gamepad1.b, () -> robot.shooter.fire(2))
                 .onPress(() -> gamepad1.a, () -> robot.shooter.fire(1))
-                // Dpad up: turn to face the alliance's AprilTag. The right stick past AIM_ABORT_STICK cancels.
-                .onPress(() -> gamepad1.dpad_up, () -> robot.drive.aimAtTag(robot.vision::targetXDegrees,
-                        () -> Math.hypot(gamepad1.right_stick_x, gamepad1.right_stick_y) > DriveSubsystem.AIM_ABORT_STICK))
                 // Options: set "driver forward" to where the robot faces now (field-centric only).
                 .onPress(() -> DriveSubsystem.FIELD_CENTRIC && gamepad1.options, robot.drive::setDriverForward)
                 // Share: re-home the catapult (drives the arm down to its stop and re-zeros).

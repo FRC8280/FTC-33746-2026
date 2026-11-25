@@ -99,12 +99,11 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 |---|---|
 | Left stick / right stick X | Drive, strafe / turn |
 | Left trigger | Hold: intake at a set speed (`INTAKE_POWER`). Counts as held past 20% (`INTAKE_TRIGGER_PRESS`) |
-| Left bumper | Hold: intake in reverse (`REVERSE_POWER`), to clear a jam. Wins over the left trigger, right bumper and X |
+| Left bumper | Hold: intake in reverse (`REVERSE_POWER`), to clear a jam. Wins over the left trigger and right bumper |
 | Right bumper | Hold: bar DOWN **and the intake runs** (`INTAKE_POWER`). Release: bar back UP, intake stops |
-| X | Hold: bar at FILTER (picks up the smaller pollen, lets the larger nectar pass) **and the intake runs**. Release: bar back UP, intake stops. Right bumper wins if both are held |
+| X (Square) | Turn to face this alliance's AprilTag (PID, see "Aim at the AprilTag" below). The left stick still drives. Right stick past 20% cancels it |
 | Right trigger | Fire with **4 balls** loaded (launch, retract, hold). One shot per pull: counts as pulled past 50%, and must be let out below 20% before it can fire again (`FIRE_TRIGGER_PRESS` / `FIRE_TRIGGER_RELEASE` in `MainTeleOp`) |
 | Y / B / A | Fire with **3 / 2 / 1** balls loaded: a little less power for a lighter load |
-| Dpad up | Turn to face this alliance's AprilTag (PID, see "Aim at the AprilTag" below). The left stick still drives. Right stick past 20% cancels it |
 | Options | Field-centric only: make "forward" the way the robot faces now |
 | Share | Re-home the catapult |
 
@@ -143,7 +142,7 @@ Driving is field-centric by default (`DriveSubsystem.FIELD_CENTRIC`):
 Options re-sets "forward" during the match. TeleOp clears the recording at START, so a second TeleOp run starts with no heading.
 Restarting the Robot Controller app also clears it.
 
-LEDs: alliance color = idle, green pulse = intaking, yellow = bar down, purple = bar at FILTER,
+LEDs: alliance color = idle, green pulse = intaking, yellow = bar down, purple = bar at FILTER (Auto only),
 orange blink = catapult busy (shooting or homing) **or not homed**. Steady orange blink with nothing happening means homing failed; press Share.
 During an Auto's init the LEDs show that Auto's alliance color, a quick check that the right Auto is selected.
 
@@ -248,9 +247,9 @@ whatever its ID, and telemetry says "ANY tag". Read the IDs with the Limelight T
 then in `VisionSubsystem.java`. The TeleOp shows the tag status before START too. Without a Limelight in the
 configuration the robot still runs; aiming just never starts.
 
-### Aim at the AprilTag (dpad up)
+### Aim at the AprilTag (X / Square)
 
-Dpad up starts it only if the alliance's tag is in view. The robot turns until the tag is within
+X (Square) starts it only if the alliance's tag is in view. The robot turns until the tag is within
 `AIM_TOLERANCE_DEG` (1°) of the crosshair, held for a few loops, then the right stick gets the turning back.
 The left stick keeps driving the whole time. It also stops on: right stick past `AIM_ABORT_STICK` (20%), losing the
 tag before the first reading, or `AIM_TIMEOUT_MS` (3 s). "Aim" in telemetry says how it ended.
