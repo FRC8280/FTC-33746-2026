@@ -16,8 +16,8 @@ import java.util.List;
  * This class only reads AprilTags (ID and where they are in the image). It does NOT use botpose
  * or feed anything into odometry. That will be added later.
  *
- * It is intentionally not part of {@link org.firstinspires.ftc.teamcode.Robot}; only the
- * Limelight test OpMode uses it for now.
+ * The robot uses it through {@link org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem},
+ * which keeps only the alliance's tag. The Limelight test OpMode uses it directly.
  */
 public class LimelightCamera {
     /** Robot Configuration name */

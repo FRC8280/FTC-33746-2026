@@ -78,7 +78,7 @@ public abstract class TurtleTracerAuto extends LinearOpMode {
             robot.drive.periodic();
             if (gamepad1.x || gamepad1.y) {
                 ledAlliance = gamepad1.x ? Alliance.RED : Alliance.BLUE;
-                robot.leds.setAlliance(ledAlliance);
+                robot.setAlliance(ledAlliance);
             }
             robot.leds.show(LedSubsystem.Pattern.ALLIANCE);
             telemetry.addData("Alliance (LEDs)", "%s   X = Red   Y = Blue", ledAlliance);

@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LedSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Subsystem;
+import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
 import java.util.Arrays;
@@ -38,7 +39,7 @@ public class Robot {
      * Two alliances are kept because one set of paths can run from either side of the field:
      *   pathSide  the side the Auto's paths are drawn for. The pose is in that side's coordinates,
      *             so the field-centric heading handoff uses this.
-     *   alliance  the alliance the robot is actually on (the LED color, later the AprilTag filter).
+     *   alliance  the alliance the robot is actually on (the LED color and the AprilTag filter).
      */
     private static Pose autoEndPose = null;
     private static Alliance autoEndPathSide = null;
@@ -79,6 +80,7 @@ public class Robot {
     public final IntakeSubsystem intake;
     public final ShooterSubsystem shooter;
     public final LedSubsystem leds;
+    public final VisionSubsystem vision;
 
     private final List<Subsystem> subsystems;
     private final List<LynxModule> hubs;
@@ -98,7 +100,14 @@ public class Robot {
         intake = new IntakeSubsystem(hardwareMap);
         shooter = new ShooterSubsystem(hardwareMap);
         leds = new LedSubsystem(hardwareMap, alliance);
-        subsystems = Arrays.asList(drive, intake, shooter, leds);
+        vision = new VisionSubsystem(hardwareMap, alliance);
+        subsystems = Arrays.asList(drive, intake, shooter, leds, vision);
+    }
+
+    /** The alliance the robot is really on: the LED color and the AprilTag the camera looks for. */
+    public void setAlliance(Alliance alliance) {
+        leds.setAlliance(alliance);
+        vision.setAlliance(alliance);
     }
 
     /**

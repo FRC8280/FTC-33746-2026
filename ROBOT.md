@@ -27,7 +27,8 @@ opmodes/MainTeleOp.java       the TeleOp: alliance and heading come from the las
 opmodes/test/                 bring-up test OpModes (see "Bring-up order")
 autos/TurtleTracerAuto.java   base class for every auto
 autos/paths/                  put Turtle Tracer exports here
-vision/LimelightCamera.java   Limelight 3A AprilTag reader (test OpMode only for now)
+vision/LimelightCamera.java   Limelight 3A AprilTag reader
+subsystems/VisionSubsystem.java  the Limelight, filtered to the alliance's AprilTag
 ```
 
 ## Robot configuration names
@@ -103,6 +104,7 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 | X | Hold: bar at FILTER (picks up the smaller pollen, lets the larger nectar pass) **and the intake runs**. Release: bar back UP, intake stops. Right bumper wins if both are held |
 | Right trigger | Fire with **4 balls** loaded (launch, retract, hold). One shot per pull: counts as pulled past 50%, and must be let out below 20% before it can fire again (`FIRE_TRIGGER_PRESS` / `FIRE_TRIGGER_RELEASE` in `MainTeleOp`) |
 | Y / B / A | Fire with **3 / 2 / 1** balls loaded: a little less power for a lighter load |
+| Dpad up | Turn to face this alliance's AprilTag (PID, see "Aim at the AprilTag" below). The left stick still drives. Right stick past 20% cancels it |
 | Options | Field-centric only: make "forward" the way the robot faces now |
 | Share | Re-home the catapult |
 
@@ -120,7 +122,7 @@ Every Auto records its final pose and two alliances when it ends, including when
 
 - **Path side:** the side its paths are drawn for (`alliance()` in the Auto). The pose is in that side's
   coordinates, even when the same paths run from the other side of the field. Only the heading handoff uses it.
-- **Alliance:** the alliance the robot is really on, shown on the LEDs (later, the AprilTag filter). It starts
+- **Alliance:** the alliance the robot is really on: the LED color and the AprilTag to aim at. It starts
   as the path side; **X (red) / Y (blue) during the Auto's init** change it without changing the paths.
 
 The TeleOp init screen shows both. Before START:
@@ -237,5 +239,30 @@ To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subs
 ## Limelight 3A
 
 `opmodes/test/LimelightTagTest` ("5. Limelight Tag Test") prints every AprilTag in view: ID, family, angles, and area.
-It doesn't move the robot and doesn't use botpose or localization. The Limelight is not part of `Robot`,
-TeleOp, or any auto. Set up an AprilTag pipeline in slot 0 in the Limelight web UI first.
+It doesn't move the robot and doesn't use botpose or localization. Set up an AprilTag pipeline in slot 0 in
+the Limelight web UI first.
+
+`VisionSubsystem` is part of `Robot`. It starts the camera at INIT and only reports the AprilTag for the alliance
+the robot is on (`BLUE_TAG_ID` / `RED_TAG_ID`). **Both are -1 until set:** then it takes the biggest tag in view,
+whatever its ID, and telemetry says "ANY tag". Read the IDs with the Limelight Tag Test and set them in Panels,
+then in `VisionSubsystem.java`. The TeleOp shows the tag status before START too. Without a Limelight in the
+configuration the robot still runs; aiming just never starts.
+
+### Aim at the AprilTag (dpad up)
+
+Dpad up starts it only if the alliance's tag is in view. The robot turns until the tag is within
+`AIM_TOLERANCE_DEG` (1°) of the crosshair, held for a few loops, then the right stick gets the turning back.
+The left stick keeps driving the whole time. It also stops on: right stick past `AIM_ABORT_STICK` (20%), losing the
+tag before the first reading, or `AIM_TIMEOUT_MS` (3 s). "Aim" in telemetry says how it ended.
+
+How it works: a PID loop turns the robot to a target heading on the Pinpoint, which updates every loop. The camera
+sets that target (heading now minus the tag's angle), refreshed whenever the robot turns slower than
+`AIM_STILL_DEG_PER_SEC`, so older frames taken mid-turn can't pull it off. The last corrections near the target
+come straight from the camera.
+
+Tuning, all in `DriveSubsystem` (Panels):
+1. If it turns **away** from the tag, set `AIM_CAMERA_SIGN` to -1.
+2. `AIM_KP` first: raise it until it turns briskly; lower it if it swings past and back.
+3. `AIM_KD` to stop an overshoot. `AIM_MIN_POWER` if it stalls a degree or two short.
+4. Leave `AIM_KI` at 0 unless it always stops short.
+5. If the shooter isn't lined up with the camera, set `AIM_OFFSET_DEG` to where the tag should sit when the shot is lined up.

@@ -31,10 +31,12 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *                       Right bumper wins if both are held.  Left bumper (reverse) wins over all of them.
  *   Right trigger       fire with 4 balls loaded (one shot per pull)
  *   Y / B / A           fire with 3 / 2 / 1 balls loaded (less power)
+ *   Dpad up             turn to face this alliance's AprilTag (PID). Left stick still drives.
+ *                       Right stick past 20% cancels it
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
  *   Share               re-home the catapult
  *
- * The alliance and heading come from the last Auto. The alliance sets the LED color; X / Y change it
+ * The alliance and heading come from the last Auto. The alliance sets the LED color and the AprilTag to aim at; X / Y change it
  * without touching the heading. With a recorded heading, field-centric uses the driver direction below
  * for the side the Auto's paths are drawn for (the pose is in that side's coordinates, even when the
  * same paths ran from the other side). With none, the robot must face away from the driver at START.
@@ -89,6 +91,9 @@ public class MainTeleOp extends LinearOpMode {
                 .onPress(() -> gamepad1.y, () -> robot.shooter.fire(3))
                 .onPress(() -> gamepad1.b, () -> robot.shooter.fire(2))
                 .onPress(() -> gamepad1.a, () -> robot.shooter.fire(1))
+                // Dpad up: turn to face the alliance's AprilTag. The right stick past AIM_ABORT_STICK cancels.
+                .onPress(() -> gamepad1.dpad_up, () -> robot.drive.aimAtTag(robot.vision::targetXDegrees,
+                        () -> Math.hypot(gamepad1.right_stick_x, gamepad1.right_stick_y) > DriveSubsystem.AIM_ABORT_STICK))
                 // Options: set "driver forward" to where the robot faces now (field-centric only).
                 .onPress(() -> DriveSubsystem.FIELD_CENTRIC && gamepad1.options, robot.drive::setDriverForward)
                 // Share: re-home the catapult (drives the arm down to its stop and re-zeros).
@@ -98,12 +103,13 @@ public class MainTeleOp extends LinearOpMode {
         while (opModeInInit()) {
             robot.clearBulkCache();
             robot.drive.periodic(); // keeps the heading right if the robot gets bumped before START
+            robot.vision.periodic();
 
             // X: red. Y: blue.
             if (gamepad1.x || gamepad1.y) {
                 alliance = gamepad1.x ? Alliance.RED : Alliance.BLUE;
                 allianceSource = "set by driver";
-                robot.leds.setAlliance(alliance);
+                robot.setAlliance(alliance);
             }
             // A: use / ignore the recorded heading. A toggle, so a wrong press can be undone.
             if (gamepad1.a && !lastA && hasRecording) {
@@ -119,6 +125,7 @@ public class MainTeleOp extends LinearOpMode {
             } else {
                 telemetry.addData("Heading", "not set: face the robot away from the driver before START");
             }
+            robot.vision.telemetry(telemetry);
             telemetry.addLine();
             telemetry.addLine(hasRecording ? "X = Red   Y = Blue   A = use / ignore Auto heading" : "X = Red   Y = Blue");
             telemetry.addLine("The catapult homes itself at START.");
