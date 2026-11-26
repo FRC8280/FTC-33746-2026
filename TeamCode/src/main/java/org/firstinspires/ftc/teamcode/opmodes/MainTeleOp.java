@@ -25,9 +25,8 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Left stick          drive / strafe
  *   Right stick X       turn
  *   Left trigger        intake at a set speed (hold)
- *   Left bumper         intake in reverse (hold; wins over the left trigger)
- *   Right bumper        hold: bar DOWN and intake runs.  Release: bar UP, intake stops.
- *                       Left bumper (reverse) wins over it and the left trigger.
+ *   Left bumper         hold: bar DOWN and intake runs.  Release: bar UP, intake stops.
+ *   Right bumper        intake in reverse (hold; wins over the left trigger and left bumper)
  *   X (Square)          turn to face this alliance's AprilTag (PID). Left stick still drives.
  *                       Right stick past 20% cancels it
  *   Right trigger       fire with 4 balls loaded (one shot per pull)
@@ -77,12 +76,12 @@ public class MainTeleOp extends LinearOpMode {
                         () -> -gamepad1.left_stick_y,
                         () -> -gamepad1.left_stick_x,
                         () -> -gamepad1.right_stick_x))
-                // Left trigger: hold to intake at a set speed. Left bumper: hold to run it in reverse.
-                // The bar button (right bumper) runs the intake too.
-                .whileActive(robot.intake.driverControl(() -> gamepad1.left_trigger, () -> gamepad1.left_bumper,
-                        () -> gamepad1.right_bumper))
-                // Right bumper: flower extraction bar DOWN while held, UP on release.
-                .whileActive(robot.intake.holdControl(() -> gamepad1.right_bumper))
+                // Both intakes are on the left: left trigger = intake at a set speed, left bumper = the
+                // bar button (it runs the intake too). Right bumper: hold to run the intake in reverse.
+                .whileActive(robot.intake.driverControl(() -> gamepad1.left_trigger, () -> gamepad1.right_bumper,
+                        () -> gamepad1.left_bumper))
+                // Left bumper: flower extraction bar DOWN while held, UP on release.
+                .whileActive(robot.intake.holdControl(() -> gamepad1.left_bumper))
                 // X (Square): turn to face the alliance's AprilTag. The right stick past AIM_ABORT_STICK cancels.
                 .onPress(() -> gamepad1.x, () -> robot.drive.aimAtTag(robot.vision::targetXDegrees,
                         () -> Math.hypot(gamepad1.right_stick_x, gamepad1.right_stick_y) > DriveSubsystem.AIM_ABORT_STICK))

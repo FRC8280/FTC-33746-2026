@@ -99,8 +99,8 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 |---|---|
 | Left stick / right stick X | Drive, strafe / turn |
 | Left trigger | Hold: intake at a set speed (`INTAKE_POWER`). Counts as held past 20% (`INTAKE_TRIGGER_PRESS`) |
-| Left bumper | Hold: intake in reverse (`REVERSE_POWER`), to clear a jam. Wins over the left trigger and right bumper |
-| Right bumper | Hold: bar DOWN **and the intake runs** (`INTAKE_POWER`). Release: bar back UP, intake stops |
+| Left bumper | Hold: bar DOWN **and the intake runs** (`INTAKE_POWER`). Release: bar back UP, intake stops |
+| Right bumper | Hold: intake in reverse (`REVERSE_POWER`), to clear a jam. Wins over the left trigger and left bumper |
 | X (Square) | Turn to face this alliance's AprilTag (PID, see "Aim at the AprilTag" below). The left stick still drives. Right stick past 20% cancels it |
 | Right trigger | Fire with **4 balls** loaded (launch, retract, hold). One shot per pull: counts as pulled past 50%, and must be let out below 20% before it can fire again (`FIRE_TRIGGER_PRESS` / `FIRE_TRIGGER_RELEASE` in `MainTeleOp`) |
 | Y / B / A | Fire with **3 / 2 / 1** balls loaded: a little less power for a lighter load |
