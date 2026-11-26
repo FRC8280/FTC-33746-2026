@@ -1,6 +1,14 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static com.pedropathing.ivy.commands.Commands.conditional;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.race;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -40,6 +48,12 @@ public class VisionSubsystem implements Subsystem {
     /** A frame older than this doesn't count (the camera stopped sending, or the tags left the view). */
     public static long MAX_FRAME_AGE_MS = 100;
 
+    /**
+     * {@link #waitForTag} only counts the tag as seen after this many loops in a row with it in view,
+     * so one stray frame can't trigger a shot.
+     */
+    public static int TAG_CONFIRM_LOOPS = 3;
+
     /** The alliance's cluster in one frame: which tags, and where its center is. */
     public static class Target {
         public final List<Integer> ids = new ArrayList<>();
@@ -50,6 +64,8 @@ public class VisionSubsystem implements Subsystem {
     private final LimelightCamera camera;
     private Alliance alliance;
     private Target lastTarget = null;
+    private int loopsInView = 0;
+    private String waitStatus = null;
 
     public VisionSubsystem(HardwareMap hardwareMap, Alliance alliance) {
         this.alliance = alliance;
@@ -108,6 +124,39 @@ public class VisionSubsystem implements Subsystem {
         return t == null ? Double.NaN : t.xDegrees;
     }
 
+    /** True once the alliance's tags have been in view for TAG_CONFIRM_LOOPS loops in a row. */
+    public boolean tagConfirmed() {
+        return loopsInView >= TAG_CONFIRM_LOOPS;
+    }
+
+    /**
+     * For Autos: wait until one of this alliance's HIVE tags is in view (a CELL has tipped toward the
+     * robot), then run {@code ifSeen}. If no tag shows up within {@code timeoutMs}, run
+     * {@code ifTimedOut} instead. Exactly one of the two runs, and this command ends when it does.
+     *
+     * <pre>
+     * robot.vision.waitForTag(5000,
+     *         robot.shooter.fire(),                                   // partner tipped it: shoot from here
+     *         sequential(robot.drive.follow(toHive), robot.shooter.fire()))  // they missed: go do it
+     * </pre>
+     *
+     * The tag must stay in view for TAG_CONFIRM_LOOPS loops to count. With no Limelight configured,
+     * it always times out.
+     */
+    public Command waitForTag(double timeoutMs, Command ifSeen, Command ifTimedOut) {
+        boolean[] seen = {false};
+        return sequential(
+                instant(() -> {
+                    seen[0] = false;
+                    waitStatus = "waiting for a tag";
+                }),
+                race(
+                        waitUntil(() -> seen[0] = tagConfirmed()),
+                        waitMs(timeoutMs)),
+                instant(() -> waitStatus = seen[0] ? "tag seen, running the tag action" : "timed out, running the backup"),
+                conditional(() -> seen[0], ifSeen, ifTimedOut));
+    }
+
     // Started at INIT so the driver can check the tags are seen before the match.
     @Override
     public void init() {
@@ -117,6 +166,7 @@ public class VisionSubsystem implements Subsystem {
     @Override
     public void periodic() {
         lastTarget = target();
+        loopsInView = lastTarget == null ? 0 : loopsInView + 1;
     }
 
     @Override
@@ -135,5 +185,6 @@ public class VisionSubsystem implements Subsystem {
         } else {
             telemetry.addData("Tags", "%s: %s in view, center x %.1f°", alliance, lastTarget.ids, lastTarget.xDegrees);
         }
+        if (waitStatus != null) telemetry.addData("Tag wait", waitStatus);
     }
 }

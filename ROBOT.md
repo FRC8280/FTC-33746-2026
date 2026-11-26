@@ -240,6 +240,31 @@ To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subs
 `autos/paths/SampleAutoPaths.java` is an example of what the export looks like, with markers. Its poses are placeholders.
 `autos/HandWrittenIvyAuto.java` shows the same kind of auto written by hand with subsystem commands.
 
+### Shoot only if the partner tips the HIVE (`waitForTag`)
+
+`robot.vision.waitForTag(timeoutMs, ifSeen, ifTimedOut)` waits until one of our alliance's HIVE tags
+is in view (they're under the CELLs, so they only show once a CELL tips toward us), then runs `ifSeen`.
+If no tag shows up within `timeoutMs`, it runs `ifTimedOut` instead. Exactly one runs.
+
+```java
+sequential(
+        robot.drive.follow(toWaitSpot),
+        robot.vision.waitForTag(5000,
+                robot.shooter.fire(),                                           // partner tipped it
+                sequential(robot.drive.follow(toCloseSpot), robot.shooter.fire())))  // they missed
+```
+
+- The tag must stay in view for `TAG_CONFIRM_LOOPS` (3) loops in a row, so one stray frame doesn't count.
+- At the waiting spot the Limelight must be pointed at where the tipped CELL's tags will be.
+- The Driver Station shows "Tag wait" (waiting / tag seen / timed out).
+- No Limelight configured = always times out, so the backup runs.
+- This is Java, not a marker: markers can't pause or branch a path. With Turtle Tracer, make one `.turt`
+  per leg (to the waiting spot, to the close spot, to park) and use each export's `command()` in place of
+  `robot.drive.follow(...)`.
+
+`autos/PartnerTipAuto.java` ("Partner Tip (Sample)") is a complete example with placeholder poses.
+`WAIT_FOR_TIP_MS` is in Panels.
+
 ## Limelight 3A
 
 `opmodes/test/LimelightTagTest` ("5. Limelight Tag Test") prints every AprilTag in view: ID, family, angles, and area.
