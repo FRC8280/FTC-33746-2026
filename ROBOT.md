@@ -110,6 +110,11 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 A control already held when START is pressed is ignored until it is released and pressed again.
 X, Y and A also have jobs before START (below); those only work before START.
 
+**Park warning:** the controller rumbles for one second with 15 s left in the driver period, and the
+Driver Station shows "Time left" (with PARK after the warning). The clock starts at START, so press START
+when the driver period begins. `TELEOP_LENGTH_SEC` (120), `PARK_WARNING_SEC` (15) and `PARK_RUMBLE_MS`
+are in `MainTeleOp` (Panels).
+
 The extraction bar moves to UP at INIT, in TeleOp and every Auto, so it holds the starting configuration.
 Nothing else moves until START.
 

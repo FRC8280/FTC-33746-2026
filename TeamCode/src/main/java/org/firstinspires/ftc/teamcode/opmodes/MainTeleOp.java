@@ -4,6 +4,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Robot;
@@ -34,6 +35,8 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
  *   Share               re-home the catapult
  *
+ * The controller rumbles once with PARK_WARNING_SEC (15 s) left in the driver period: time to park.
+ *
  * The alliance and heading come from the last Auto. The alliance sets the LED color and the AprilTag to aim at; X / Y change it
  * without touching the heading. With a recorded heading, field-centric uses the driver direction below
  * for the side the Auto's paths are drawn for (the pose is in that side's coordinates, even when the
@@ -46,6 +49,12 @@ public class MainTeleOp extends LinearOpMode {
     public static double FIRE_TRIGGER_PRESS = 0.5;
     /** ...and as released only below this, so a half-held trigger doesn't fire twice. */
     public static double FIRE_TRIGGER_RELEASE = 0.2;
+
+    /** Length of the driver-controlled period, timed from START. */
+    public static double TELEOP_LENGTH_SEC = 120;
+    /** Rumble the controller when this much time is left, as the signal to go park. */
+    public static double PARK_WARNING_SEC = 15;
+    public static int PARK_RUMBLE_MS = 1000;
 
     /**
      * The Pedro field heading that points straight away from each alliance's driver, in the coordinates
@@ -142,12 +151,22 @@ public class MainTeleOp extends LinearOpMode {
                     pathSide == Alliance.RED ? RED_DRIVER_FORWARD_DEG : BLUE_DRIVER_FORWARD_DEG));
         }
         controls.schedule();
+        ElapsedTime matchTimer = new ElapsedTime();
+        boolean parkWarned = false;
 
         try {
             while (opModeIsActive()) {
                 robot.clearBulkCache();
                 Scheduler.execute();
                 robot.periodic();
+
+                // Endgame: one rumble with PARK_WARNING_SEC left, so the driver knows to go park.
+                double secondsLeft = TELEOP_LENGTH_SEC - matchTimer.seconds();
+                if (!parkWarned && secondsLeft <= PARK_WARNING_SEC) {
+                    gamepad1.rumble(1.0, 1.0, PARK_RUMBLE_MS);
+                    parkWarned = true;
+                }
+                telemetry.addData("Time left", "%.0f s%s", Math.max(0, secondsLeft), parkWarned ? "  PARK" : "");
                 robot.telemetry();
             }
         } finally {
