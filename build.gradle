@@ -24,6 +24,11 @@ allprojects {
         mavenCentral()
         google()
     }
+
+    // Team 33746: build into "build.nosync" instead of "build". This project lives in iCloud-synced
+    // Documents, and iCloud skips any folder ending in .nosync. Without this, iCloud syncs build
+    // files while Gradle writes them and leaves copies like "classes 2.dex" that break the build.
+    layout.buildDirectory = file("build.nosync")
 }
 
 repositories {
