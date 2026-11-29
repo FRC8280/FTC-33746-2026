@@ -153,7 +153,7 @@ LEDs in **TeleOp** (after START) show the AprilTag:
 |---|---|
 | Yellow | None of our alliance's tags in view |
 | Green | Tag in view |
-| Pulsing green | Locked on: within 5° of the aim point (`LOCK_TOLERANCE_DEG` in `VisionSubsystem`), so a shot now is lined up |
+| Blinking green (hard on/off) | Locked on: within 5° of the aim point (`LOCK_TOLERANCE_DEG` in `VisionSubsystem`), so a shot now is lined up |
 | Orange blink | Catapult busy (shooting or homing) **or not homed**. Wins over the tag colors. Steady orange blink with nothing happening means homing failed; press Share |
 
 A tag that drops out for a single frame still counts as seen for `TAG_LOST_HOLD_MS` (250 ms), so the lights don't flicker.

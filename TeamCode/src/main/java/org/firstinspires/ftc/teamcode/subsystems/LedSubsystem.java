@@ -27,11 +27,11 @@ public class LedSubsystem implements Subsystem {
 
     public static int BRIGHTNESS = 60;
 
-    /** TAG_* are TeleOp only: no tag (yellow), tag in view (green), locked on (green pulse). */
+    /** TAG_* are TeleOp only: no tag (yellow), tag in view (green), locked on (green hard blink). */
     public enum Pattern { OFF, ALLIANCE, INTAKING, EXTRACTOR_DOWN, FILTERING, FIRING, TAG_NONE, TAG_SEEN, TAG_LOCKED }
 
-    /** How fast the "locked on" green pulses, in ms per cycle. */
-    public static int TAG_LOCK_PULSE_MS = 300;
+    /** "Locked on" green blink: one on/off cycle, in ms (on for half, off for half). */
+    public static int TAG_LOCK_BLINK_MS = 250;
 
     private static final Color K9_ORANGE = new Color(255, 80, 0);
 
@@ -72,13 +72,14 @@ public class LedSubsystem implements Subsystem {
             case FILTERING:
                 return new PrismAnimations.Solid(Color.PURPLE);
             case FIRING:
-                return new PrismAnimations.Blink(K9_ORANGE, Color.TRANSPARENT, 200);
+                // On-time must be shorter than the cycle, or the Prism shows it solid.
+                return new PrismAnimations.Blink(K9_ORANGE, Color.TRANSPARENT, 200, 100);
             case TAG_NONE:
                 return new PrismAnimations.Solid(Color.YELLOW);
             case TAG_SEEN:
                 return new PrismAnimations.Solid(Color.GREEN);
             case TAG_LOCKED:
-                return new PrismAnimations.Pulse(Color.GREEN, Color.TRANSPARENT, TAG_LOCK_PULSE_MS);
+                return new PrismAnimations.Blink(Color.GREEN, Color.TRANSPARENT, TAG_LOCK_BLINK_MS, TAG_LOCK_BLINK_MS / 2);
             case ALLIANCE:
             default:
                 return new PrismAnimations.Solid(alliance == Alliance.RED ? Color.RED : Color.BLUE);

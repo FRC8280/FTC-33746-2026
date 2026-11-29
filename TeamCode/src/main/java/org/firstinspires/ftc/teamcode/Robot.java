@@ -153,7 +153,7 @@ public class Robot {
 
     /**
      * TeleOp turns this on: the LEDs show what the camera sees (yellow no tag, green tag in view,
-     * green pulse locked on) in place of the intake / bar colors. The orange catapult blink still wins.
+     * blinking green locked on) in place of the intake / bar colors. The orange catapult blink still wins.
      * Ignored with no Limelight configured.
      */
     public void showTagStatusOnLeds(boolean on) {
