@@ -11,7 +11,7 @@
     "heading": "linear",
     "locked": false,
     "startDeg": -90,
-    "endDeg": 0
+    "endDeg": -90
   },
   "lines": [
     {
@@ -29,7 +29,8 @@
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
+      "waitAfterName": "",
+      "hidden": false
     }
   ],
   "sequence": [

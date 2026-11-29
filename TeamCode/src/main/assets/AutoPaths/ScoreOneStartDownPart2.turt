@@ -8,11 +8,10 @@
   "startPoint": {
     "x": 61.15577244124823,
     "y": 131.9316723528123,
-    "heading": "constant",
+    "heading": "linear",
     "locked": false,
-    "degrees": -90,
-    "startDeg": -90,
-    "endDeg": -90
+    "startDeg": 90,
+    "endDeg": 0
   },
   "lines": [
     {

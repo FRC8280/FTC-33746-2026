@@ -25,10 +25,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.turtletracerlib.TurtleTracerReader;
-import com.turtletracerlib.pathing.NamedCommands;
-import com.turtletracerlib.pathing.ProgressTracker;
 import java.io.IOException;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
  * Call {@code Scheduler.reset();} in init(), start it with
@@ -39,8 +36,6 @@ public class ScoreOneStartDownPart1 {
 
   private final Follower follower;
   private final PoseFactory p = PoseFactory.degrees();
-  private TurtleTracerReader pp;
-  private ProgressTracker tracker;
 
   // Poses
   private Pose startPoint;
@@ -53,9 +48,10 @@ public class ScoreOneStartDownPart1 {
     throws IOException {
     this.follower = follower;
 
-    pp = new TurtleTracerReader("ScoreOneStartDownPart1.turt", hw.appContext);
-
-    tracker = new ProgressTracker(follower, null);
+    TurtleTracerReader pp = new TurtleTracerReader(
+      "ScoreOneStartDownPart1.turt",
+      hw.appContext
+    );
 
     // Load poses
     startPoint = pp.get("startPoint");
