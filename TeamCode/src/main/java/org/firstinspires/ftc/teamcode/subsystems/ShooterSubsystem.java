@@ -80,6 +80,9 @@ public class ShooterSubsystem implements Subsystem {
     // Telemetry also shows the arm angle, using TICKS_PER_OUTPUT_REV and ARM_GEAR_RATIO.
     /** About 60°. The top stop is at about 159 ticks; the arm carries past this after power is cut. */
     public static int LAUNCH_TICKS = 125;
+
+    /** {@link #waitForBallOut} gives up after this long, so a shot that never starts can't stall an auto. */
+    public static long BALL_OUT_TIMEOUT_MS = 1500;
     /** Below this (about 38°), retract switches to RETRACT_SLOW_POWER. */
     public static int SLOWDOWN_TICKS = 80;
     /** About 8°. */
@@ -331,6 +334,26 @@ public class ShooterSubsystem implements Subsystem {
         // QUEUE, not CANCEL: a marker that fires while the arm is homing or mid-shot waits its
         // turn instead of being dropped. Each "fire" marker is one full-power (4-ball) shot.
         NamedCommands.registerCommand("fire", () -> markerShot().schedule());
+    }
+
+    /**
+     * Ends as soon as the arm finishes its launch stroke (the ball is gone and the robot can drive),
+     * without waiting for the arm to come back down. Start it right after scheduling a shot. If no
+     * launch happens within BALL_OUT_TIMEOUT_MS, it ends anyway. Reserves nothing, so it never
+     * blocks the shot it's watching.
+     */
+    public Command waitForBallOut() {
+        boolean[] launched = {false};
+        ElapsedTime timer = new ElapsedTime();
+        return Command.build()
+                .setStart(() -> {
+                    launched[0] = false;
+                    timer.reset();
+                })
+                .setDone(() -> {
+                    if (state == State.LAUNCHING) launched[0] = true;
+                    return (launched[0] && state != State.LAUNCHING) || timer.milliseconds() > BALL_OUT_TIMEOUT_MS;
+                });
     }
 
     /** The shot a marker fires: full power (4 balls), queued behind a shot or homing already running. */

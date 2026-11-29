@@ -61,8 +61,9 @@ public class VisionSubsystem implements Subsystem {
     public static long TAG_LOST_HOLD_MS = 250;
 
     /**
-     * How long the "fireIfTag" marker watches for a tag before giving up. Put the marker at the
-     * start of a Turtle Tracer wait at least this long, so the robot stays put while it watches.
+     * How long the "fireIfTag" marker watches for a tag before it shoots anyway. Put the marker at
+     * the start of a Turtle Tracer wait about 1000 ms longer than this, so the robot stays put until
+     * the shot is out.
      */
     public static long FIRE_IF_TAG_WAIT_MS = 5000;
 
@@ -81,7 +82,6 @@ public class VisionSubsystem implements Subsystem {
     private Target lastTarget = null;
     private int loopsInView = 0;
     private String waitStatus = null;
-    private boolean lastWaitSawTag = false;
     private final ElapsedTime sinceSeen = new ElapsedTime();
     private boolean everSeen = false;
 
@@ -179,22 +179,13 @@ public class VisionSubsystem implements Subsystem {
         return sequential(
                 instant(() -> {
                     seen[0] = false;
-                    lastWaitSawTag = false;
                     waitStatus = "waiting for a tag";
                 }),
                 race(
                         waitUntil(() -> seen[0] = tagConfirmed()),
                         waitMs(timeoutMs)),
-                instant(() -> {
-                    lastWaitSawTag = seen[0];
-                    waitStatus = seen[0] ? "tag seen, running the tag action" : "timed out, running the backup";
-                }),
+                instant(() -> waitStatus = seen[0] ? "tag seen, running the tag action" : "timed out, running the backup"),
                 conditional(() -> seen[0], ifSeen, ifTimedOut));
-    }
-
-    /** Whether the last {@link #waitForTag} (or "fireIfTag" marker) saw a tag. False until one finishes. */
-    public boolean lastWaitSawTag() {
-        return lastWaitSawTag;
     }
 
     // Started at INIT so the driver can check the tags are seen before the match.

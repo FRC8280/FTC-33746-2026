@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
+import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -124,17 +126,28 @@ public class Robot {
             subsystem.registerNamedCommands();
         }
 
-        // Markers that need two subsystems. Put "fireIfTag" at the start of a wait at least
-        // VisionSubsystem.FIRE_IF_TAG_WAIT_MS long: it shoots as soon as a tag is confirmed, or does
-        // nothing if none shows up in time. Later, at the backup shooting spot, "fireIfNoTag" shoots
-        // only if that wait saw no tag. The sequence never waits on these; the wait step does that.
+        // A marker that needs two subsystems. "fireIfTag" shoots as soon as our HIVE tag is
+        // confirmed, or after VisionSubsystem.FIRE_IF_TAG_WAIT_MS if it never shows, so the robot
+        // is always empty before it goes to intake. The sequence doesn't wait on it: put it at the
+        // start of a Turtle Tracer wait about 1 s longer than FIRE_IF_TAG_WAIT_MS so the robot stays
+        // put until the late shot is out.
         NamedCommands.registerCommand("fireIfTag", () -> vision.waitForTag(
                 VisionSubsystem.FIRE_IF_TAG_WAIT_MS,
                 instant(() -> shooter.markerShot().schedule()),
-                instant(() -> { })).schedule());
-        NamedCommands.registerCommand("fireIfNoTag", () -> {
-            if (!vision.lastWaitSawTag()) shooter.markerShot().schedule();
-        });
+                instant(() -> shooter.markerShot().schedule())).schedule());
+    }
+
+    /**
+     * For Autos: shoot the moment our HIVE tag is confirmed (the partner tipped it), or after
+     * VisionSubsystem.FIRE_IF_TAG_WAIT_MS if it never shows, then end as soon as the ball is out.
+     * Put it between two Turtle Tracer exports so the robot leaves the moment it has shot:
+     * {@code sequential(part1.command(), robot.fireOnTip(), part2.command())}.
+     */
+    public Command fireOnTip() {
+        return sequential(
+                vision.waitForTag(VisionSubsystem.FIRE_IF_TAG_WAIT_MS, instant(() -> { }), instant(() -> { })),
+                instant(() -> shooter.markerShot().schedule()),
+                shooter.waitForBallOut());
     }
 
     /** Call once right after building the Robot, during INIT. Moves servos only. */

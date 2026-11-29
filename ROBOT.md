@@ -246,8 +246,7 @@ Type these exactly as marker names in Turtle Tracer. They are registered before 
 | `intakeOn` / `intakeOff` / `intakeReverse` | Intake roller |
 | `extractorDown` / `extractorFilter` / `extractorUp` | Flower extraction bar to DOWN, FILTER (pollen only), or UP |
 | `fire` | One full catapult shot, at the 4-ball power |
-| `fireIfTag` | Watches for our HIVE tag for up to `FIRE_IF_TAG_WAIT_MS` (5000, in Panels) and shoots as soon as one is confirmed. No tag in time = no shot |
-| `fireIfNoTag` | Shoots only if the last `fireIfTag` saw no tag (the backup shot) |
+| `fireIfTag` | Shoots as soon as our HIVE tag is confirmed, or after `FIRE_IF_TAG_WAIT_MS` (5000, in Panels) if it never shows. Always one shot |
 
 To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subsystem's `registerNamedCommands()`.
 
@@ -274,17 +273,28 @@ sequential(
 - No Limelight configured = always times out, so the backup runs.
 - In Java the backup can be a different path. In Turtle Tracer use the markers below instead.
 
-**In Turtle Tracer (markers):** a marker can't pause or branch the sequence, so the robot always drives
-the same path. The `fireIfTag` / `fireIfNoTag` pair decides which shot happens:
+**With Turtle Tracer, fastest: split the auto at the tip spot.** A Turtle Tracer wait is always a fixed
+length in the export, and a marker can't end it early, so "shoot on the tip, then leave right away" lives
+in Java between two `.turt` files:
 
-1. At the waiting spot, add a **wait** at least `FIRE_IF_TAG_WAIT_MS` long (5000 by default) with a
-   `fireIfTag` marker at 0. The robot stays put while it watches, and shoots if a tag shows up.
-2. Drive to the backup shooting spot as usual, then a wait (~1000) with `fireIfNoTag` at 0. It shoots
-   only if step 1 saw no tag; otherwise the robot just sits there for the wait.
+```java
+// Build part 2 first: each export sets the robot's pose, and part 1's start is the real one.
+ScoreOneStartDownPart2 part2 = new ScoreOneStartDownPart2(robot.drive.follower(), hardwareMap);
+ScoreOneStartDownPart1 part1 = new ScoreOneStartDownPart1(robot.drive.follower(), hardwareMap);
+return sequential(part1.command(), robot.fireOnTip(), part2.command());
+```
 
-Keep the step-1 wait at least as long as `FIRE_IF_TAG_WAIT_MS`, or the robot drives off while still
-watching (and could shoot on the move). The robot spends the whole wait there even when the tag shows
-up early.
+- `robot.fireOnTip()` shoots the moment the tag is confirmed, or after `FIRE_IF_TAG_WAIT_MS` (5000, in
+  Panels) if it never shows, then ends as soon as the arm finishes its launch stroke. The robot is
+  always empty before part 2 goes to intake.
+- Part 2's start point must be exactly where part 1 ends. Move the waiting spot in both files.
+- Turtle Tracer draws part 2's starting heading from its first path, so its preview may show the robot
+  facing the wrong way at the start. On the robot it doesn't matter: part 1's pose carries over.
+- `autos/ScoreOneStartDownAuto.java` is the working example.
+
+**Simpler, slower: the `fireIfTag` marker.** It shoots as soon as a tag is confirmed, or at
+`FIRE_IF_TAG_WAIT_MS` if not, but the sequence can't move on early. Put it at 0 on a wait about
+1000 ms longer than `FIRE_IF_TAG_WAIT_MS` (6000 by default); the robot sits out the whole wait.
 
 `autos/PartnerTipAuto.java` ("Partner Tip (Sample)") is a complete example with placeholder poses.
 `WAIT_FOR_TIP_MS` is in Panels.

@@ -7,30 +7,14 @@
   },
   "startPoint": {
     "x": 61.15577244124823,
-    "y": 133.9,
-    "heading": "linear",
+    "y": 131.9316723528123,
+    "heading": "constant",
     "locked": false,
+    "degrees": -90,
     "startDeg": -90,
-    "endDeg": -180
+    "endDeg": -90
   },
   "lines": [
-    {
-      "id": "mx1e91ie-sdh0ll",
-      "name": "",
-      "endPoint": {
-        "x": 61.15577244124823,
-        "y": 131.9316723528123,
-        "heading": "constant",
-        "degrees": -90
-      },
-      "controlPoints": [],
-      "color": "#BD8655",
-      "eventMarkers": [],
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": ""
-    },
     {
       "id": "mx0nm2e0-38f3wx",
       "name": "",
@@ -81,7 +65,7 @@
           "poseX": 49,
           "poseY": 127.52,
           "poseHeading": 0,
-          "lineIndex": 4
+          "lineIndex": 1
         },
         {
           "id": "event-mx1a4bys-gryoao",
@@ -93,7 +77,7 @@
           "poseX": 49,
           "poseY": 127.52,
           "poseHeading": 0,
-          "lineIndex": 4
+          "lineIndex": 1
         }
       ],
       "waitBeforeMs": 0,
@@ -126,12 +110,13 @@
       "id": "mx0nu4xq-3j45lu",
       "name": "",
       "endPoint": {
-        "x": 15.314948461561624,
+        "x": 15.31,
         "y": 123.11418197752668,
         "heading": "tangential",
         "degrees": 270,
         "startDeg": 270,
-        "endDeg": 270
+        "endDeg": 270,
+        "reverse": true
       },
       "controlPoints": [],
       "color": "#8CD8CC",
@@ -145,31 +130,6 @@
     }
   ],
   "sequence": [
-    {
-      "kind": "path",
-      "lineId": "mx1e91ie-sdh0ll"
-    },
-    {
-      "kind": "wait",
-      "id": "mx0nkpsc-rx3loe",
-      "name": "",
-      "durationMs": 1000,
-      "locked": false,
-      "eventMarkers": [
-        {
-          "id": "event-mx19xx3y-qzn3zg",
-          "name": "fire",
-          "type": "parametric",
-          "position": 0,
-          "time": 9787,
-          "endTime": 9787,
-          "poseX": 60,
-          "poseY": 129.82,
-          "poseHeading": 0,
-          "waitId": "mx0nkpsc-rx3loe"
-        }
-      ]
-    },
     {
       "kind": "rotate",
       "id": "mx0nkrnn-ceb2n4",
