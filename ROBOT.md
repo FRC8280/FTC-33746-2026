@@ -147,8 +147,20 @@ Driving is field-centric by default (`DriveSubsystem.FIELD_CENTRIC`):
 Options re-sets "forward" during the match. TeleOp clears the recording at START, so a second TeleOp run starts with no heading.
 Restarting the Robot Controller app also clears it.
 
-LEDs: alliance color = idle, green pulse = intaking, yellow = bar down, purple = bar at FILTER (Auto only),
-orange blink = catapult busy (shooting or homing) **or not homed**. Steady orange blink with nothing happening means homing failed; press Share.
+LEDs in **TeleOp** (after START) show the AprilTag:
+
+| LEDs | Meaning |
+|---|---|
+| Yellow | None of our alliance's tags in view |
+| Green | Tag in view |
+| Pulsing green | Locked on: within 5° of the aim point (`LOCK_TOLERANCE_DEG` in `VisionSubsystem`), so a shot now is lined up |
+| Orange blink | Catapult busy (shooting or homing) **or not homed**. Wins over the tag colors. Steady orange blink with nothing happening means homing failed; press Share |
+
+A tag that drops out for a single frame still counts as seen for `TAG_LOST_HOLD_MS` (250 ms), so the lights don't flicker.
+With no Limelight configured, TeleOp falls back to the Auto colors below.
+
+LEDs in **Auto**: alliance color = idle, green pulse = intaking, yellow = bar down, purple = bar at FILTER,
+orange blink = catapult busy or not homed.
 During an Auto's init the LEDs show that Auto's alliance color, a quick check that the right Auto is selected.
 
 ### Catapult

@@ -149,9 +149,28 @@ public class Robot {
         leds.show(statusPattern());
     }
 
+    private boolean tagStatusLeds = false;
+
+    /**
+     * TeleOp turns this on: the LEDs show what the camera sees (yellow no tag, green tag in view,
+     * green pulse locked on) in place of the intake / bar colors. The orange catapult blink still wins.
+     * Ignored with no Limelight configured.
+     */
+    public void showTagStatusOnLeds(boolean on) {
+        tagStatusLeds = on;
+    }
+
     /** What the LEDs should show, most important first. */
     private LedSubsystem.Pattern statusPattern() {
         if (!shooter.isReady()) return LedSubsystem.Pattern.FIRING;
+        if (tagStatusLeds) {
+            switch (vision.tagStatus()) {
+                case LOCKED: return LedSubsystem.Pattern.TAG_LOCKED;
+                case SEEN:   return LedSubsystem.Pattern.TAG_SEEN;
+                case NONE:   return LedSubsystem.Pattern.TAG_NONE;
+                default:     break; // no camera: the usual patterns below
+            }
+        }
         if (intake.extractorPosition() == IntakeSubsystem.Extractor.FILTER) return LedSubsystem.Pattern.FILTERING;
         if (intake.extractorPosition() == IntakeSubsystem.Extractor.DOWN) return LedSubsystem.Pattern.EXTRACTOR_DOWN;
         if (intake.isRunning()) return LedSubsystem.Pattern.INTAKING;

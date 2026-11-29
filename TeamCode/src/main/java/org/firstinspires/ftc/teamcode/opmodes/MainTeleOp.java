@@ -35,6 +35,9 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
  *   Share               re-home the catapult
  *
+ * LEDs: yellow = no tag, green = tag in view, pulsing green = locked on (within 5°).
+ * Orange blink = catapult busy or not homed (wins over the tag colors).
+ *
  * The controller rumbles once with PARK_WARNING_SEC (15 s) left in the driver period: time to park.
  *
  * The alliance and heading come from the last Auto. The alliance sets the LED color and the AprilTag to aim at; X / Y change it
@@ -145,6 +148,7 @@ public class MainTeleOp extends LinearOpMode {
 
         Robot.clearAutoEnd();
         robot.start(); // driver forward starts as the way the robot faces now
+        robot.showTagStatusOnLeds(true); // LEDs: yellow no tag, green tag, green pulse locked on
         if (useRecordedHeading) {
             // The path side, not the LED alliance: the pose is in the path side's coordinates.
             robot.drive.setDriverForwardHeading(Math.toRadians(

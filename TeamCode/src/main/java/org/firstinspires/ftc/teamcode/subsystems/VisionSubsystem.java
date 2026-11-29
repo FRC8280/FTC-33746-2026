@@ -11,6 +11,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.Alliance;
@@ -54,6 +55,14 @@ public class VisionSubsystem implements Subsystem {
      */
     public static int TAG_CONFIRM_LOOPS = 3;
 
+    /** "Locked on" (for the TeleOp LEDs): the cluster center is within this many degrees of the aim point. */
+    public static double LOCK_TOLERANCE_DEG = 5;
+    /** Keep reporting a tag as seen this long after it drops out, so one missed frame doesn't flicker the LEDs. */
+    public static long TAG_LOST_HOLD_MS = 250;
+
+    /** What the camera sees, for the TeleOp LEDs. */
+    public enum TagStatus { NO_CAMERA, NONE, SEEN, LOCKED }
+
     /** The alliance's cluster in one frame: which tags, and where its center is. */
     public static class Target {
         public final List<Integer> ids = new ArrayList<>();
@@ -66,6 +75,8 @@ public class VisionSubsystem implements Subsystem {
     private Target lastTarget = null;
     private int loopsInView = 0;
     private String waitStatus = null;
+    private final ElapsedTime sinceSeen = new ElapsedTime();
+    private boolean everSeen = false;
 
     public VisionSubsystem(HardwareMap hardwareMap, Alliance alliance) {
         this.alliance = alliance;
@@ -124,6 +135,19 @@ public class VisionSubsystem implements Subsystem {
         return t == null ? Double.NaN : t.xDegrees;
     }
 
+    /**
+     * NONE: none of the alliance's tags in view. SEEN: in view. LOCKED: in view and within
+     * LOCK_TOLERANCE_DEG of the aim point (DriveSubsystem.AIM_OFFSET_DEG), so a shot now is lined up.
+     */
+    public TagStatus tagStatus() {
+        if (camera == null) return TagStatus.NO_CAMERA;
+        if (lastTarget != null) {
+            return Math.abs(lastTarget.xDegrees - DriveSubsystem.AIM_OFFSET_DEG) <= LOCK_TOLERANCE_DEG
+                    ? TagStatus.LOCKED : TagStatus.SEEN;
+        }
+        return everSeen && sinceSeen.milliseconds() < TAG_LOST_HOLD_MS ? TagStatus.SEEN : TagStatus.NONE;
+    }
+
     /** True once the alliance's tags have been in view for TAG_CONFIRM_LOOPS loops in a row. */
     public boolean tagConfirmed() {
         return loopsInView >= TAG_CONFIRM_LOOPS;
@@ -167,6 +191,10 @@ public class VisionSubsystem implements Subsystem {
     public void periodic() {
         lastTarget = target();
         loopsInView = lastTarget == null ? 0 : loopsInView + 1;
+        if (lastTarget != null) {
+            sinceSeen.reset();
+            everSeen = true;
+        }
     }
 
     @Override
