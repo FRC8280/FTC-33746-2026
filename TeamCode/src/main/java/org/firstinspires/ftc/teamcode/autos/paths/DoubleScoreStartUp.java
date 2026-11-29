@@ -32,10 +32,10 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
  * Call {@code Scheduler.reset();} in init(), start it with
- * {@code new DoubleScoreRed(follower, hardwareMap).command().schedule();}, and call
+ * {@code new DoubleScoreStartUp(follower, hardwareMap).command().schedule();}, and call
  * {@code follower.update();} and {@code Scheduler.execute();} every loop.
  */
-public class DoubleScoreRed {
+public class DoubleScoreStartUp {
 
   private final Follower follower;
   private final PoseFactory p = PoseFactory.degrees();
@@ -64,11 +64,11 @@ public class DoubleScoreRed {
   private Path point5TOpoint6;
   private Path point6TOpoint7;
 
-  public DoubleScoreRed(final Follower follower, HardwareMap hw)
+  public DoubleScoreStartUp(final Follower follower, HardwareMap hw)
     throws IOException {
     this.follower = follower;
 
-    pp = new TurtleTracerReader("DoubleScoreRed.turt", hw.appContext);
+    pp = new TurtleTracerReader("DoubleScoreStartUp.turt", hw.appContext);
     pp.onEvent("extractorDown", NamedCommands.getCommand("extractorDown"))
       .onEvent("intakeOn", NamedCommands.getCommand("intakeOn"))
       .onEvent("intakeOff", NamedCommands.getCommand("intakeOff"))
