@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.math.Pose;
@@ -121,6 +123,18 @@ public class Robot {
         for (Subsystem subsystem : subsystems) {
             subsystem.registerNamedCommands();
         }
+
+        // Markers that need two subsystems. Put "fireIfTag" at the start of a wait at least
+        // VisionSubsystem.FIRE_IF_TAG_WAIT_MS long: it shoots as soon as a tag is confirmed, or does
+        // nothing if none shows up in time. Later, at the backup shooting spot, "fireIfNoTag" shoots
+        // only if that wait saw no tag. The sequence never waits on these; the wait step does that.
+        NamedCommands.registerCommand("fireIfTag", () -> vision.waitForTag(
+                VisionSubsystem.FIRE_IF_TAG_WAIT_MS,
+                instant(() -> shooter.markerShot().schedule()),
+                instant(() -> { })).schedule());
+        NamedCommands.registerCommand("fireIfNoTag", () -> {
+            if (!vision.lastWaitSawTag()) shooter.markerShot().schedule();
+        });
     }
 
     /** Call once right after building the Robot, during INIT. Moves servos only. */

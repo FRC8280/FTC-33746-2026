@@ -330,8 +330,12 @@ public class ShooterSubsystem implements Subsystem {
         // Named commands are plain Runnables, so this one hands the shot to the Ivy scheduler.
         // QUEUE, not CANCEL: a marker that fires while the arm is homing or mid-shot waits its
         // turn instead of being dropped. Each "fire" marker is one full-power (4-ball) shot.
-        NamedCommands.registerCommand("fire",
-                () -> shot(4).setConflictBehavior(ConflictBehavior.QUEUE).schedule());
+        NamedCommands.registerCommand("fire", () -> markerShot().schedule());
+    }
+
+    /** The shot a marker fires: full power (4 balls), queued behind a shot or homing already running. */
+    public Command markerShot() {
+        return shot(4).setConflictBehavior(ConflictBehavior.QUEUE);
     }
 
     @Override

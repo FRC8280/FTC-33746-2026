@@ -246,6 +246,8 @@ Type these exactly as marker names in Turtle Tracer. They are registered before 
 | `intakeOn` / `intakeOff` / `intakeReverse` | Intake roller |
 | `extractorDown` / `extractorFilter` / `extractorUp` | Flower extraction bar to DOWN, FILTER (pollen only), or UP |
 | `fire` | One full catapult shot, at the 4-ball power |
+| `fireIfTag` | Watches for our HIVE tag for up to `FIRE_IF_TAG_WAIT_MS` (5000, in Panels) and shoots as soon as one is confirmed. No tag in time = no shot |
+| `fireIfNoTag` | Shoots only if the last `fireIfTag` saw no tag (the backup shot) |
 
 To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subsystem's `registerNamedCommands()`.
 
@@ -270,9 +272,19 @@ sequential(
 - At the waiting spot the Limelight must be pointed at where the tipped CELL's tags will be.
 - The Driver Station shows "Tag wait" (waiting / tag seen / timed out).
 - No Limelight configured = always times out, so the backup runs.
-- This is Java, not a marker: markers can't pause or branch a path. With Turtle Tracer, make one `.turt`
-  per leg (to the waiting spot, to the close spot, to park) and use each export's `command()` in place of
-  `robot.drive.follow(...)`.
+- In Java the backup can be a different path. In Turtle Tracer use the markers below instead.
+
+**In Turtle Tracer (markers):** a marker can't pause or branch the sequence, so the robot always drives
+the same path. The `fireIfTag` / `fireIfNoTag` pair decides which shot happens:
+
+1. At the waiting spot, add a **wait** at least `FIRE_IF_TAG_WAIT_MS` long (5000 by default) with a
+   `fireIfTag` marker at 0. The robot stays put while it watches, and shoots if a tag shows up.
+2. Drive to the backup shooting spot as usual, then a wait (~1000) with `fireIfNoTag` at 0. It shoots
+   only if step 1 saw no tag; otherwise the robot just sits there for the wait.
+
+Keep the step-1 wait at least as long as `FIRE_IF_TAG_WAIT_MS`, or the robot drives off while still
+watching (and could shoot on the move). The robot spends the whole wait there even when the tag shows
+up early.
 
 `autos/PartnerTipAuto.java` ("Partner Tip (Sample)") is a complete example with placeholder poses.
 `WAIT_FOR_TIP_MS` is in Panels.
