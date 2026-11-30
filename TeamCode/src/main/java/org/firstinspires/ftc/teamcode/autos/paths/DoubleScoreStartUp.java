@@ -128,14 +128,14 @@ public class DoubleScoreStartUp {
     buildPaths();
     return Groups.sequential(
       Groups.race(
-        Commands.waitMs(1000),
+        Commands.waitMs(500),
         Groups.sequential(
           Commands.waitMs(0),
           Commands.instant(() -> {
             tracker.registerEvent("fire", 0.000);
             tracker.executeEvent("fire");
           }),
-          Commands.waitMs(1000)
+          Commands.waitMs(500)
         )
       ),
       Commands.instant(() -> {

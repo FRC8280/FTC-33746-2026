@@ -18,7 +18,7 @@
       "id": "line-mwu8ynji-3ib695",
       "name": "DriveToIntake",
       "endPoint": {
-        "x": 10.44355004312292,
+        "x": 15.666185107251657,
         "y": 48.34660331321433,
         "heading": "linear",
         "startDeg": 90,
@@ -158,7 +158,7 @@
       "name": "",
       "endPoint": {
         "x": 49,
-        "y": 131.9316723528123,
+        "y": 129.8235294117647,
         "heading": "constant",
         "reverse": true,
         "degrees": -90
@@ -271,7 +271,7 @@
       "kind": "wait",
       "id": "mx0ohmt4-18n6te",
       "name": "",
-      "durationMs": 1000,
+      "durationMs": 500,
       "locked": false,
       "eventMarkers": [
         {

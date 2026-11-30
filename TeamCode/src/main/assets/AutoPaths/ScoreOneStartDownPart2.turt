@@ -19,7 +19,7 @@
       "name": "",
       "endPoint": {
         "x": 49,
-        "y": 131.9316723528123,
+        "y": 128.46435502906758,
         "heading": "constant",
         "reverse": true,
         "degrees": -90
@@ -160,7 +160,8 @@
           "poseHeading": 0,
           "rotateId": "mx0nkrnn-ceb2n4"
         }
-      ]
+      ],
+      "hidden": false
     },
     {
       "kind": "path",
