@@ -39,15 +39,15 @@ public class DriveSubsystem implements Subsystem {
      */
     public static boolean FIELD_CENTRIC = true;
 
-    // ---- Aim at the AprilTag (TeleOp, dpad up). Tune in Panels with the robot on the field.
+    // ---- Aim at the AprilTag (TeleOp, X / Square). Tune in Panels with the robot on the field.
     /** Turn power per degree off target. Raise until it turns briskly; lower if it overshoots and swings back. */
-    public static double AIM_KP = 0.02;
+    public static double AIM_KP = 0.035;
     /** Usually 0. Add a little only if it stops just short of the target every time. */
     public static double AIM_KI = 0.0;
     /** Damping: turn power per degree/second of turning. Raise if it overshoots. */
-    public static double AIM_KD = 0.002;
+    public static double AIM_KD = 0.003;
     /** Smallest turn power that actually turns the robot, added while it's outside the tolerance. */
-    public static double AIM_MIN_POWER = 0.05;
+    public static double AIM_MIN_POWER = 0.08;
     public static double AIM_MAX_POWER = 0.6;
     /** Done when the tag is within this many degrees of the crosshair. */
     public static double AIM_TOLERANCE_DEG = 1.0;
