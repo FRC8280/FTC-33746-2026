@@ -314,8 +314,10 @@ of each HIVE CELL, facing down toward the tiles:
 | Red (30–37) | 30–33 | 34–37 |
 | Blue (38–45) | 42–45 | 38–41 |
 
-The aim target is the center of the alliance's tags in view from one CELL: halfway between a side-by-side pair,
-or the tag itself if only one is seen. If both CELLS' tags are in view, the bigger cluster wins. The tags face down,
+The aim target is the center of the alliance's tags in view from one CELL, using only the two biggest
+(`AIM_MAX_TAGS` in Panels): halfway between the raised pair, or the tag itself if only one is seen. A third tag
+in view is ignored, and the Driver Station "Tags" line lists it as ignoring. If both CELLS' tags are in view,
+the bigger cluster wins. The tags face down,
 so the **Limelight must tilt up** enough to see the underside of the CELLS from where the robot shoots. The TeleOp
 shows which tags are in view before START. Without a Limelight in the configuration the robot still runs; aiming
 just never starts.

@@ -27,11 +27,13 @@ import java.util.List;
  * bottom of each CELL carries a cluster of four 36h11 tags facing down toward the tiles.
  *   Red   30-33 (CELL on the far side from the audience), 34-37 (audience side)
  *   Blue  38-41 (audience side), 42-45 (far side)
- * Tags are numbered in fours, so a tag's cluster (CELL) is id / 4.
+ * Tags are numbered in fours from the alliance's first tag, so a tag's cluster (CELL) is
+ * (id - first tag) / 4.
  *
  * The aim target is the center of one cluster: the plain average left/right angle of the
- * alliance's tags in view from the same CELL. With a side-by-side pair in view, that's halfway
- * between them; with a single tag, it's that tag. The tags face down, so from the floor the cluster you see is
+ * alliance's tags in view from the same CELL, using only the AIM_MAX_TAGS biggest (closest) ones,
+ * so a third tag at the edge of the view doesn't pull the aim point. With a side-by-side pair in
+ * view, that's halfway between them; with a single tag, it's that tag. The tags face down, so from the floor the cluster you see is
  * under the CELL tipped up, the one to launch into. If both are in view, the bigger one wins.
  * The other alliance's tags are ignored.
  *
@@ -67,12 +69,20 @@ public class VisionSubsystem implements Subsystem {
      */
     public static long FIRE_IF_TAG_WAIT_MS = 5000;
 
+    /**
+     * Aim at the center of at most this many tags per cluster: the biggest in the image, which are
+     * the raised pair. Any extra tags in view are ignored.
+     */
+    public static int AIM_MAX_TAGS = 2;
+
     /** What the camera sees, for the TeleOp LEDs. */
     public enum TagStatus { NO_CAMERA, NONE, SEEN, LOCKED }
 
     /** The alliance's cluster in one frame: which tags, and where its center is. */
     public static class Target {
         public final List<Integer> ids = new ArrayList<>();
+        /** Alliance tags from this cluster in view but left out of the aim point (beyond AIM_MAX_TAGS). */
+        public final List<Integer> ignoredIds = new ArrayList<>();
         public double xDegrees;
         public double areaPercent;
     }
@@ -100,6 +110,10 @@ public class VisionSubsystem implements Subsystem {
         return camera != null;
     }
 
+    private int firstTag() {
+        return alliance == Alliance.RED ? RED_FIRST_TAG : BLUE_FIRST_TAG;
+    }
+
     private boolean isAllianceTag(int id) {
         return alliance == Alliance.RED
                 ? id >= RED_FIRST_TAG && id <= RED_LAST_TAG
@@ -112,22 +126,33 @@ public class VisionSubsystem implements Subsystem {
         long age = camera.staleness();
         if (age < 0 || age > MAX_FRAME_AGE_MS) return null;
 
-        // Group the alliance's tags by CELL (4 tags per cell).
-        java.util.Map<Integer, Target> byCell = new java.util.HashMap<>();
+        // Group the alliance's tags by CELL (4 tags per cell, numbered from the first tag).
+        java.util.Map<Integer, List<LimelightCamera.TagReading>> byCell = new java.util.HashMap<>();
         for (LimelightCamera.TagReading tag : camera.visibleTags()) {
             if (!isAllianceTag(tag.id)) continue;
-            Target t = byCell.get(tag.id / 4);
-            if (t == null) {
-                t = new Target();
-                byCell.put(tag.id / 4, t);
+            int cell = (tag.id - firstTag()) / 4;
+            List<LimelightCamera.TagReading> tags = byCell.get(cell);
+            if (tags == null) {
+                tags = new ArrayList<>();
+                byCell.put(cell, tags);
             }
-            t.ids.add(tag.id);
-            t.xDegrees += tag.xDegrees;
-            t.areaPercent += tag.areaPercent;
+            tags.add(tag);
         }
         Target best = null;
-        for (Target t : byCell.values()) {
-            t.xDegrees /= t.ids.size(); // halfway between the tags in view
+        for (List<LimelightCamera.TagReading> tags : byCell.values()) {
+            // Biggest first: keep the raised pair, drop any extra tag in view.
+            java.util.Collections.sort(tags, (x, y) -> Double.compare(y.areaPercent, x.areaPercent));
+            Target t = new Target();
+            for (LimelightCamera.TagReading tag : tags) {
+                if (t.ids.size() < Math.max(1, AIM_MAX_TAGS)) {
+                    t.ids.add(tag.id);
+                    t.xDegrees += tag.xDegrees;
+                    t.areaPercent += tag.areaPercent;
+                } else {
+                    t.ignoredIds.add(tag.id);
+                }
+            }
+            t.xDegrees /= t.ids.size(); // halfway between the tags used
             if (best == null || t.areaPercent > best.areaPercent) best = t;
         }
         return best;
@@ -218,7 +243,8 @@ public class VisionSubsystem implements Subsystem {
         if (lastTarget == null) {
             telemetry.addData("Tags", "%s: none in view", alliance);
         } else {
-            telemetry.addData("Tags", "%s: %s in view, center x %.1f°", alliance, lastTarget.ids, lastTarget.xDegrees);
+            telemetry.addData("Tags", "%s: aiming at %s, center x %.1f°%s", alliance, lastTarget.ids, lastTarget.xDegrees,
+                    lastTarget.ignoredIds.isEmpty() ? "" : "  (ignoring " + lastTarget.ignoredIds + ")");
         }
         if (waitStatus != null) telemetry.addData("Tag wait", waitStatus);
     }
