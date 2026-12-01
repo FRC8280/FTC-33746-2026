@@ -106,6 +106,7 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 | Y / B / A | Fire with **3 / 2 / 1** balls loaded: a little less power for a lighter load |
 | Options | Field-centric only: make "forward" the way the robot faces now |
 | Share | Re-home the catapult |
+| Dpad down | Hold: shake pollen loose. The bar servos rock and the robot rocks forward / back in place (see "Shake pollen loose" below). The sticks do nothing while it's held; release to drive again |
 
 A control already held when START is pressed is ignored until it is released and pressed again.
 X, Y and A also have jobs before START (below); those only work before START.
@@ -247,11 +248,36 @@ Type these exactly as marker names in Turtle Tracer. They are registered before 
 | `extractorDown` / `extractorFilter` / `extractorUp` | Flower extraction bar to DOWN, FILTER (pollen only), or UP |
 | `fire` | One full catapult shot, at the 4-ball power |
 | `fireIfTag` | Shoots as soon as our HIVE tag is confirmed, or after `FIRE_IF_TAG_WAIT_MS` (5000, in Panels) if it never shows. Always one shot |
+| `shakePollen` | Rocks the bar and the robot for `SHAKE_AUTO_MS` (1500) to shake pollen loose. Put it at 0 on a wait at least that long; on a path only the bar shakes |
 
 To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subsystem's `registerNamedCommands()`.
 
 `autos/paths/SampleAutoPaths.java` is an example of what the export looks like, with markers. Its poses are placeholders.
 `autos/HandWrittenIvyAuto.java` shows the same kind of auto written by hand with subsystem commands.
+
+### Shake pollen loose (dpad down, `shakePollen`)
+
+Getting pollen out of a flower needs the flower and the robot placed just right. The shake rocks the
+extraction bar servos a little either side of where they are and rocks the robot forward and back in
+place, holding its heading, to knock it loose. Hold the bar DOWN (left bumper) while you shake.
+
+- TeleOp: hold dpad down. Auto: the `shakePollen` marker, or between exports in Java:
+  `sequential(part1.command(), robot.shakePollen(), part2.command())`. Both shake for `SHAKE_AUTO_MS`.
+- When it ends, the bar goes back exactly to its position. In an Auto that was holding its pose, the
+  robot goes back to holding the spot where the shake started.
+- The Driver Station shows "Shake" with the swing the robot actually made (inches ahead of / behind the start).
+
+Tune in Panels, with the robot on the field against a flower:
+
+| Setting | Where | Default | Does |
+|---|---|---|---|
+| `SHAKE_SERVO_AMPLITUDE` | IntakeSubsystem | 0.02 | Servo swing either side, in servo units (0.01 is about 3° on a 300° servo). 0 = bar still |
+| `SHAKE_SERVO_PERIOD_MS` | IntakeSubsystem | 250 | Time for one full rock of the bar |
+| `SHAKE_AUTO_MS` | IntakeSubsystem | 1500 | How long the Auto version shakes |
+| `SHAKE_DRIVE_IN` | DriveSubsystem | 0.5 | Robot swing forward and back, in inches. 0 = robot still |
+| `SHAKE_DRIVE_PERIOD_MS` | DriveSubsystem | 500 | Time for one full rock of the robot |
+| `SHAKE_DRIVE_KP` / `SHAKE_DRIVE_MIN_POWER` | DriveSubsystem | 0.25 / 0.08 | Raise if the swing on the Driver Station is smaller than `SHAKE_DRIVE_IN` |
+| `SHAKE_DRIVE_MAX_POWER` | DriveSubsystem | 0.4 | Cap on the drive power, so it stays gentle |
 
 ### Shoot only if the partner tips the HIVE (`waitForTag`)
 

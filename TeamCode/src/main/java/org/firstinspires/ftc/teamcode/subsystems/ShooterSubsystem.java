@@ -65,9 +65,9 @@ public class ShooterSubsystem implements Subsystem {
 
     // Launch power by how many balls are loaded. The ratios are from the BIOBUZZ Everybot.
     public static double LAUNCH_POWER_4_BALLS = 1.0;
-    public static double LAUNCH_POWER_3_BALLS = 0.96;
-    public static double LAUNCH_POWER_2_BALLS = 0.89;
-    public static double LAUNCH_POWER_1_BALL = 0.85;
+    public static double LAUNCH_POWER_3_BALLS = 0.86;
+    public static double LAUNCH_POWER_2_BALLS = 0.79;
+    public static double LAUNCH_POWER_1_BALL = 0.75;
 
     // Retract and homing need full power to pull the arm back past center against the bands.
     public static double RETRACT_POWER = -1.0;

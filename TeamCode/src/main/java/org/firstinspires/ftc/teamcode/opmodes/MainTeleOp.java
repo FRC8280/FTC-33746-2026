@@ -34,6 +34,8 @@ import org.firstinspires.ftc.teamcode.util.GamepadControls;
  *   Y / B / A           fire with 3 / 2 / 1 balls loaded (less power)
  *   Options             set field-centric "forward" to where the robot faces (field-centric only)
  *   Share               re-home the catapult
+ *   Dpad down           hold: shake pollen loose (the bar rocks and the robot rocks forward / back;
+ *                       the sticks do nothing while it's held)
  *
  * LEDs: yellow = no tag, green = tag in view, blinking green = locked on (within 5°).
  * Orange blink = catapult busy or not homed (wins over the tag colors).
@@ -106,7 +108,9 @@ public class MainTeleOp extends LinearOpMode {
                 // Options: set "driver forward" to where the robot faces now (field-centric only).
                 .onPress(() -> DriveSubsystem.FIELD_CENTRIC && gamepad1.options, robot.drive::setDriverForward)
                 // Share: re-home the catapult (drives the arm down to its stop and re-zeros).
-                .onPress(() -> gamepad1.share, robot.shooter::home);
+                .onPress(() -> gamepad1.share, robot.shooter::home)
+                // Dpad down: hold to shake pollen loose (bar servos and the robot rock a little).
+                .whileActive(robot.shakePollenWhileHeld(() -> gamepad1.dpad_down));
 
         boolean lastA = false;
         while (opModeInInit()) {

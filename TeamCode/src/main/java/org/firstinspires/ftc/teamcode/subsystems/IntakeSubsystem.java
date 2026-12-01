@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
 import com.turtletracerlib.pathing.NamedCommands;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -49,13 +50,21 @@ public class IntakeSubsystem implements Subsystem {
     // Tune them with the robot on blocks (2b. Intake Test) so the bar can't hit anything.
     // The right servo is reversed in code, so its numbers should land close to the left's.
     public static double LEFT_UP = 0.15;
-    public static double LEFT_DOWN = 0.5;
+    public static double LEFT_DOWN = 0.44;//0.5;
     /** Where pollen gets picked up and nectar doesn't. */
     public static double LEFT_FILTER = 0.33;
 
     public static double RIGHT_UP = 0.15;
-    public static double RIGHT_DOWN = 0.5;
+    public static double RIGHT_DOWN = 0.44;//0.5;
     public static double RIGHT_FILTER = 0.33;
+
+    // ---- Pollen shake (TeleOp dpad down, Auto "shakePollen"): the bar rocks around wherever it is.
+    /** How far each servo swings either side of its position, in servo units (0.01 is about 3° on a 300° servo). 0 = no rocking. */
+    public static double SHAKE_SERVO_AMPLITUDE = 0.02;
+    /** Time for one full rock (out, back, the other way, back). */
+    public static double SHAKE_SERVO_PERIOD_MS = 250;
+    /** How long the Auto version shakes. TeleOp shakes as long as dpad down is held. */
+    public static double SHAKE_AUTO_MS = 1500;
 
     public enum Extractor { UP, DOWN, FILTER }
 
@@ -67,6 +76,8 @@ public class IntakeSubsystem implements Subsystem {
     private final DcMotorEx intakeMotor;
     private final Servo extractorLeft, extractorRight;
     private Extractor extractorPosition = Extractor.UP;
+    private boolean shaking = false;
+    private long shakeStartNanos;
 
     public IntakeSubsystem(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.get(DcMotorEx.class, INTAKE_MOTOR);
@@ -93,18 +104,56 @@ public class IntakeSubsystem implements Subsystem {
 
     public void setExtractor(Extractor position) {
         extractorPosition = position;
+        setExtractorServos(leftPosition(position), rightPosition(position));
+    }
+
+    private static double leftPosition(Extractor position) {
         switch (position) {
-            case DOWN:
-                setExtractorServos(LEFT_DOWN, RIGHT_DOWN);
-                break;
-            case FILTER:
-                setExtractorServos(LEFT_FILTER, RIGHT_FILTER);
-                break;
+            case DOWN:   return LEFT_DOWN;
+            case FILTER: return LEFT_FILTER;
             case UP:
-            default:
-                setExtractorServos(LEFT_UP, RIGHT_UP);
-                break;
+            default:     return LEFT_UP;
         }
+    }
+
+    private static double rightPosition(Extractor position) {
+        switch (position) {
+            case DOWN:   return RIGHT_DOWN;
+            case FILTER: return RIGHT_FILTER;
+            case UP:
+            default:     return RIGHT_UP;
+        }
+    }
+
+    /**
+     * Start rocking the bar SHAKE_SERVO_AMPLITUDE either side of its position, to shake pollen loose.
+     * It follows the bar: if the bar moves to UP / DOWN / FILTER mid-shake, it rocks around the new spot.
+     */
+    public void startShake() {
+        shaking = true;
+        shakeStartNanos = System.nanoTime();
+    }
+
+    /** Stop rocking and put the bar back exactly on its position. */
+    public void stopShake() {
+        if (!shaking) return;
+        shaking = false;
+        setExtractor(extractorPosition);
+    }
+
+    public boolean isShaking() {
+        return shaking;
+    }
+
+    @Override
+    public void periodic() {
+        if (!shaking) return;
+        double t = (System.nanoTime() - shakeStartNanos) / 1e6;
+        double offset = SHAKE_SERVO_AMPLITUDE * Math.sin(2 * Math.PI * t / Math.max(SHAKE_SERVO_PERIOD_MS, 20));
+        // The right servo is reversed in code, so the same offset moves both sides of the bar the same way.
+        setExtractorServos(
+                Range.clip(leftPosition(extractorPosition) + offset, 0, 1),
+                Range.clip(rightPosition(extractorPosition) + offset, 0, 1));
     }
 
     public Extractor extractorPosition() {
@@ -136,6 +185,7 @@ public class IntakeSubsystem implements Subsystem {
 
     @Override
     public void stop() {
+        shaking = false;
         setRollerPower(0);
     }
 
@@ -207,7 +257,7 @@ public class IntakeSubsystem implements Subsystem {
         telemetry.addData("Intake", "power %.2f  %.0f RPM  ticks %d",
                 intakeMotor.getPower(), intakeMotor.getVelocity() / TICKS_PER_OUTPUT_REV * 60,
                 intakeMotor.getCurrentPosition());
-        telemetry.addData("Extractor", "%s  (L %.2f  R %.2f)",
-                extractorPosition, leftServoPosition(), rightServoPosition());
+        telemetry.addData("Extractor", "%s%s  (L %.2f  R %.2f)", extractorPosition, shaking ? " shaking" : "",
+                leftServoPosition(), rightServoPosition());
     }
 }

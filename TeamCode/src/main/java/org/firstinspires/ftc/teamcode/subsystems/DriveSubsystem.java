@@ -41,7 +41,7 @@ public class DriveSubsystem implements Subsystem {
 
     // ---- Aim at the AprilTag (TeleOp, X / Square). Tune in Panels with the robot on the field.
     /** Turn power per degree off target. Raise until it turns briskly; lower if it overshoots and swings back. */
-    public static double AIM_KP = 0.035;
+    public static double AIM_KP = 0.03;
     /** Usually 0. Add a little only if it stops just short of the target every time. */
     public static double AIM_KI = 0.0;
     /** Damping: turn power per degree/second of turning. Raise if it overshoots. */
@@ -63,6 +63,20 @@ public class DriveSubsystem implements Subsystem {
     /** 1 for a forward-facing camera. Set -1 if the robot turns away from the tag. */
     public static double AIM_CAMERA_SIGN = 1;
 
+    // ---- Pollen shake (TeleOp dpad down, Auto "shakePollen"): rock forward and back in place.
+    /** How far the robot rocks forward and back from where it started, in inches. 0 = the robot stays still. */
+    public static double SHAKE_DRIVE_IN = 0.5;
+    /** Time for one full rock (forward, back through the start, and back to the start). */
+    public static double SHAKE_DRIVE_PERIOD_MS = 500;
+    /** Drive power per inch off the rocking target. Raise if the swing in telemetry is smaller than SHAKE_DRIVE_IN. */
+    public static double SHAKE_DRIVE_KP = 0.25;
+    /** Smallest drive power that actually moves the robot, added while it's more than SHAKE_TOLERANCE_IN off. */
+    public static double SHAKE_DRIVE_MIN_POWER = 0.08;
+    public static double SHAKE_DRIVE_MAX_POWER = 0.4;
+    public static double SHAKE_TOLERANCE_IN = 0.1;
+    /** Turn power per degree, to keep the heading where it started while rocking. */
+    public static double SHAKE_HEADING_KP = 0.02;
+
     private final Follower follower;
     private final DcMotorEx leftFront, rightFront, leftBack, rightBack;
 
@@ -77,6 +91,13 @@ public class DriveSubsystem implements Subsystem {
     private long aimStartNanos, aimLastNanos;
     private int aimSettledLoops;
     private String aimStatus = "not used yet";
+
+    // Shake state. shakeStart == null means not shaking.
+    private Pose shakeStart = null;
+    private boolean shakeWasHolding;
+    private long shakeStartNanos;
+    private double shakeMinIn, shakeMaxIn;
+    private String shakeStatus = "not used yet";
 
     public DriveSubsystem(HardwareMap hardwareMap, Pose startPose) {
         follower = Constants.create(hardwareMap);
@@ -100,6 +121,7 @@ public class DriveSubsystem implements Subsystem {
     /** The follower must update every loop, in TeleOp and in Auto. */
     @Override
     public void periodic() {
+        if (isShaking()) follower.manual(shakePowers());
         follower.update();
     }
 
@@ -110,6 +132,7 @@ public class DriveSubsystem implements Subsystem {
 
     @Override
     public void stop() {
+        shakeStart = null;
         follower.stop();
     }
 
@@ -123,6 +146,8 @@ public class DriveSubsystem implements Subsystem {
     /** Default TeleOp command: runs until something else requires the drive. */
     public Command teleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier turn) {
         return infinite(() -> {
+            // While shaking, the shake drives the robot (see periodic()) and the sticks are ignored.
+            if (isShaking()) return;
             // While aiming, the PID loop turns the robot and the left stick still drives it.
             double turnPower = isAiming() ? aimTurnPower() : turn.getAsDouble();
             DrivePowers powers = new DrivePowers(forward.getAsDouble(), strafe.getAsDouble(), turnPower);
@@ -237,8 +262,71 @@ public class DriveSubsystem implements Subsystem {
         return Range.clip(power, -AIM_MAX_POWER, AIM_MAX_POWER);
     }
 
+    /**
+     * Start rocking forward and back SHAKE_DRIVE_IN around where the robot is now, holding the
+     * heading. Doesn't move the robot while it's following a path (the bar still shakes).
+     */
+    public void startShake() {
+        if (SHAKE_DRIVE_IN <= 0) {
+            shakeStatus = "SHAKE_DRIVE_IN is 0, robot stays still";
+            return;
+        }
+        if (follower.isBusy() && !follower.holding() && !follower.manual()) {
+            shakeStatus = "skipped, following a path";
+            return;
+        }
+        cancelAim();
+        shakeWasHolding = follower.holding();
+        shakeStart = follower.pose();
+        shakeStartNanos = System.nanoTime();
+        shakeMinIn = shakeMaxIn = 0;
+        shakeStatus = "shaking";
+    }
+
+    /** Stop rocking. In an Auto that was holding its pose, it goes back to holding the start spot. */
+    public void stopShake() {
+        if (!isShaking()) return;
+        Pose start = shakeStart;
+        shakeStart = null;
+        shakeStatus = String.format("done, swung %.2f to %.2f in", shakeMinIn, shakeMaxIn);
+        if (shakeWasHolding) {
+            follower.hold(start);
+        } else {
+            follower.stop();
+        }
+    }
+
+    public boolean isShaking() {
+        return shakeStart != null;
+    }
+
+    /** One loop of the shake: a sine-wave target along the starting heading, chased with P control. */
+    private DrivePowers shakePowers() {
+        Pose pose = follower.pose();
+        double h0 = shakeStart.heading();
+        double dx = pose.x() - shakeStart.x(), dy = pose.y() - shakeStart.y();
+        double forwardIn = dx * Math.cos(h0) + dy * Math.sin(h0);  // + = ahead of the start
+        double leftIn = -dx * Math.sin(h0) + dy * Math.cos(h0);    // + = left of the start
+        shakeMinIn = Math.min(shakeMinIn, forwardIn);
+        shakeMaxIn = Math.max(shakeMaxIn, forwardIn);
+
+        double t = (System.nanoTime() - shakeStartNanos) / 1e6;
+        double target = SHAKE_DRIVE_IN * Math.sin(2 * Math.PI * t / Math.max(SHAKE_DRIVE_PERIOD_MS, 50));
+        double error = target - forwardIn;
+        double forward = SHAKE_DRIVE_KP * error;
+        if (Math.abs(error) > SHAKE_TOLERANCE_IN) forward += Math.signum(error) * SHAKE_DRIVE_MIN_POWER;
+        double strafe = -SHAKE_DRIVE_KP * leftIn;
+        double turn = SHAKE_HEADING_KP * Math.toDegrees(AngleUnit.normalizeRadians(h0 - pose.heading()));
+        return new DrivePowers(
+                Range.clip(forward, -SHAKE_DRIVE_MAX_POWER, SHAKE_DRIVE_MAX_POWER),
+                Range.clip(strafe, -SHAKE_DRIVE_MAX_POWER, SHAKE_DRIVE_MAX_POWER),
+                Range.clip(turn, -SHAKE_DRIVE_MAX_POWER, SHAKE_DRIVE_MAX_POWER));
+    }
+
     @Override
     public void telemetry(Telemetry telemetry) {
+        telemetry.addData("Shake", isShaking()
+                ? String.format("shaking, swing %.2f to %.2f in", shakeMinIn, shakeMaxIn) : shakeStatus);
         telemetry.addData("Aim", isAiming() ? String.format("aiming, %.1f° to go", aimErrorDeg) : aimStatus);
         Pose pose = follower.pose();
         telemetry.addData("Pose", "x %.1f  y %.1f  h %.1f°", pose.x(), pose.y(), Math.toDegrees(pose.heading()));

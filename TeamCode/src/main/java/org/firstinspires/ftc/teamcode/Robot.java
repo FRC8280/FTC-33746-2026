@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
@@ -9,6 +10,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.turtletracerlib.pathing.NamedCommands;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -22,6 +24,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * Builds every subsystem and runs the parts of the loop that are the same in TeleOp and Auto.
@@ -135,6 +138,50 @@ public class Robot {
                 VisionSubsystem.FIRE_IF_TAG_WAIT_MS,
                 instant(() -> shooter.markerShot().schedule()),
                 instant(() -> shooter.markerShot().schedule())).schedule());
+
+        // "shakePollen" rocks the bar and the robot for IntakeSubsystem.SHAKE_AUTO_MS. The sequence
+        // doesn't wait on it, so put it at the start of a Turtle Tracer wait at least that long
+        // (on a path, only the bar shakes).
+        NamedCommands.registerCommand("shakePollen", () -> shakePollen().schedule());
+    }
+
+    /**
+     * For Autos: rock the extraction bar servos and the robot for IntakeSubsystem.SHAKE_AUTO_MS to
+     * shake pollen loose, then put both back. Use it between exports, like fireOnTip():
+     * {@code sequential(part1.command(), robot.shakePollen(), part2.command())}.
+     * The sizes are tunable: IntakeSubsystem.SHAKE_SERVO_*, DriveSubsystem.SHAKE_DRIVE_*.
+     */
+    public Command shakePollen() {
+        ElapsedTime timer = new ElapsedTime();
+        return Command.build()
+                .setStart(() -> {
+                    timer.reset();
+                    startShake();
+                })
+                .setDone(() -> timer.milliseconds() >= IntakeSubsystem.SHAKE_AUTO_MS)
+                .setEnd(endCondition -> stopShake());
+    }
+
+    /** TeleOp: shake while the button is held, stop on release. */
+    public Command shakePollenWhileHeld(BooleanSupplier button) {
+        return infinite(() -> {
+            boolean held = button.getAsBoolean();
+            if (held && !intake.isShaking()) {
+                startShake();
+            } else if (!held && intake.isShaking()) {
+                stopShake();
+            }
+        }).setEnd(endCondition -> stopShake());
+    }
+
+    private void startShake() {
+        intake.startShake();
+        drive.startShake();
+    }
+
+    private void stopShake() {
+        intake.stopShake();
+        drive.stopShake();
     }
 
     /**
