@@ -260,6 +260,7 @@ To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subs
 Getting pollen out of a flower needs the flower and the robot placed just right. The shake rocks the
 extraction bar servos a little either side of where they are and rocks the robot forward and back in
 place, holding its heading, to knock it loose. Hold the bar DOWN (left bumper) while you shake.
+Testing showed the robot rocking 0.25–0.5 in is what works, so the bar rocking is off (amplitude 0).
 
 - TeleOp: hold dpad down. Auto: the `shakePollen` marker, or between exports in Java:
   `sequential(part1.command(), robot.shakePollen(), part2.command())`. Both shake for `SHAKE_AUTO_MS`.
@@ -271,10 +272,10 @@ Tune in Panels, with the robot on the field against a flower:
 
 | Setting | Where | Default | Does |
 |---|---|---|---|
-| `SHAKE_SERVO_AMPLITUDE` | IntakeSubsystem | 0.02 | Servo swing either side, in servo units (0.01 is about 3° on a 300° servo). 0 = bar still |
+| `SHAKE_SERVO_AMPLITUDE` | IntakeSubsystem | 0 (off) | Servo swing either side, in servo units (0.01 is about 3° on a 300° servo). 0 = bar still |
 | `SHAKE_SERVO_PERIOD_MS` | IntakeSubsystem | 250 | Time for one full rock of the bar |
 | `SHAKE_AUTO_MS` | IntakeSubsystem | 1500 | How long the Auto version shakes |
-| `SHAKE_DRIVE_IN` | DriveSubsystem | 0.5 | Robot swing forward and back, in inches. 0 = robot still |
+| `SHAKE_DRIVE_IN` | DriveSubsystem | 0.25 | Robot swing forward and back, in inches. 0 = robot still |
 | `SHAKE_DRIVE_PERIOD_MS` | DriveSubsystem | 500 | Time for one full rock of the robot |
 | `SHAKE_DRIVE_KP` / `SHAKE_DRIVE_MIN_POWER` | DriveSubsystem | 0.25 / 0.08 | Raise if the swing on the Driver Station is smaller than `SHAKE_DRIVE_IN` |
 | `SHAKE_DRIVE_MAX_POWER` | DriveSubsystem | 0.4 | Cap on the drive power, so it stays gentle |

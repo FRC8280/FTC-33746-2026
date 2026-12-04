@@ -65,7 +65,7 @@ public class DriveSubsystem implements Subsystem {
 
     // ---- Pollen shake (TeleOp dpad down, Auto "shakePollen"): rock forward and back in place.
     /** How far the robot rocks forward and back from where it started, in inches. 0 = the robot stays still. */
-    public static double SHAKE_DRIVE_IN = 0.5;
+    public static double SHAKE_DRIVE_IN = 0.25;
     /** Time for one full rock (forward, back through the start, and back to the start). */
     public static double SHAKE_DRIVE_PERIOD_MS = 500;
     /** Drive power per inch off the rocking target. Raise if the swing in telemetry is smaller than SHAKE_DRIVE_IN. */

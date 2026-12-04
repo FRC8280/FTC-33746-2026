@@ -60,7 +60,7 @@ public class IntakeSubsystem implements Subsystem {
 
     // ---- Pollen shake (TeleOp dpad down, Auto "shakePollen"): the bar rocks around wherever it is.
     /** How far each servo swings either side of its position, in servo units (0.01 is about 3° on a 300° servo). 0 = no rocking. */
-    public static double SHAKE_SERVO_AMPLITUDE = 0.02;
+    public static double SHAKE_SERVO_AMPLITUDE = 0.0;
     /** Time for one full rock (out, back, the other way, back). */
     public static double SHAKE_SERVO_PERIOD_MS = 250;
     /** How long the Auto version shakes. TeleOp shakes as long as dpad down is held. */
