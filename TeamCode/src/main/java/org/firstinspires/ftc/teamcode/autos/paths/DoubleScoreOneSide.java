@@ -50,12 +50,23 @@ public class DoubleScoreOneSide {
   private Pose point3;
   private Pose point4;
   private Pose point4_line3_control1;
+  private Pose point5;
+  private Pose point6;
+  private Pose point6_line5_control1;
+  private Pose point7;
+  private Pose point8;
+  private Pose point9;
 
   // Path chains
   private Path startPointTODriveToIntake;
   private Path DriveToIntakeTOpoint2;
   private Path point2TOpoint3;
   private Path point3TOpoint4;
+  private Path point4TOpoint5;
+  private Path point5TOpoint6;
+  private Path point6TOpoint7;
+  private Path point7TOpoint8;
+  private Path point8TOpoint9;
 
   public DoubleScoreOneSide(final Follower follower, HardwareMap hw)
     throws IOException {
@@ -78,6 +89,12 @@ public class DoubleScoreOneSide {
     point3 = pp.get("point3");
     point4 = pp.get("point4");
     point4_line3_control1 = pp.get("point4_line3_control1");
+    point5 = pp.get("point5");
+    point6 = pp.get("point6");
+    point6_line5_control1 = pp.get("point6_line5_control1");
+    point7 = pp.get("point7");
+    point8 = pp.get("point8");
+    point9 = pp.get("point9");
 
     follower.setPose(startPoint);
   }
@@ -93,7 +110,7 @@ public class DoubleScoreOneSide {
 
     DriveToIntakeTOpoint2 = line(DriveToIntake, point2)
       .linear(Math.toRadians(180), Math.toRadians(180))
-      .with(Constants.foresightConfig.maxVelocityConstraint.at(20.0));
+      .with(Constants.foresightConfig.maxVelocityConstraint.at(30.0));
 
     point2TOpoint3 = line(point2, point3).tangent();
 
@@ -102,6 +119,24 @@ public class DoubleScoreOneSide {
       p.of(68.473, 97.924, 0.0),
       point4
     ).facingPoint(p.of(59.518, 79.859, 0.0));
+
+    point4TOpoint5 = line(point4, point5).tangent();
+
+    point5TOpoint6 = curve(
+      point5,
+      p.of(46.500, 101.321, 0.0),
+      point6
+    ).facingPoint(p.of(48.191, 140.422, 0.0));
+
+    point6TOpoint7 = line(point6, point7)
+      .facingPoint(p.of(49.347, 141.115, 0.0))
+      .with(Constants.foresightConfig.maxVelocityConstraint.at(20.0));
+
+    point7TOpoint8 = line(point7, point8).facingPoint(
+      p.of(59.055, 80.553, 0.0)
+    );
+
+    point8TOpoint9 = line(point8, point9).tangent();
   }
 
   public Command command() {
@@ -130,19 +165,19 @@ public class DoubleScoreOneSide {
       Commands.waitMs(2700),
       PedroCommands.follow(follower, DriveToIntakeTOpoint2),
       Groups.race(
-        Commands.waitMs(1500),
+        Commands.waitMs(2300),
         Groups.sequential(
-          Commands.waitMs(825),
+          Commands.waitMs(1265),
           Commands.instant(() -> {
             tracker.registerEvent("extractorUp", 0.550);
             tracker.executeEvent("extractorUp");
           }),
-          Commands.waitMs(45),
+          Commands.waitMs(598),
           Commands.instant(() -> {
-            tracker.registerEvent("intakeOff", 0.580);
+            tracker.registerEvent("intakeOff", 0.810);
             tracker.executeEvent("intakeOff");
           }),
-          Commands.waitMs(630)
+          Commands.waitMs(437)
         )
       ),
       PedroCommands.follow(follower, point2TOpoint3),
@@ -158,7 +193,58 @@ public class DoubleScoreOneSide {
           Commands.waitMs(840)
         )
       ),
-      Commands.waitMs(5000)
+      PedroCommands.follow(follower, point4TOpoint5),
+      Groups.race(
+        Commands.waitMs(500),
+        Groups.sequential(
+          Commands.waitMs(250),
+          Commands.instant(() -> {
+            tracker.registerEvent("extractorDown", 0.500);
+            tracker.executeEvent("extractorDown");
+          }),
+          Commands.waitMs(250)
+        )
+      ),
+      Commands.instant(() -> {
+        tracker.clearPathEvents();
+        pp.registerLineEvents(tracker, 5, 0);
+        tracker.setCurrentPath(point5TOpoint6);
+      }),
+      Groups.race(
+        PedroCommands.follow(follower, point5TOpoint6),
+        Commands.infinite(() -> tracker.update())
+      ),
+      Commands.waitMs(2000),
+      PedroCommands.follow(follower, point6TOpoint7),
+      Groups.race(
+        Commands.waitMs(1000),
+        Groups.sequential(
+          Commands.waitMs(700),
+          Commands.instant(() -> {
+            tracker.registerEvent("extractorUp", 0.700);
+            tracker.executeEvent("extractorUp");
+          }),
+          Commands.waitMs(10),
+          Commands.instant(() -> {
+            tracker.registerEvent("intakeOff", 0.710);
+            tracker.executeEvent("intakeOff");
+          }),
+          Commands.waitMs(290)
+        )
+      ),
+      PedroCommands.follow(follower, point7TOpoint8),
+      Groups.race(
+        Commands.waitMs(1000),
+        Groups.sequential(
+          Commands.waitMs(500),
+          Commands.instant(() -> {
+            tracker.registerEvent("fire", 0.500);
+            tracker.executeEvent("fire");
+          }),
+          Commands.waitMs(500)
+        )
+      ),
+      PedroCommands.follow(follower, point8TOpoint9)
     );
   }
 }

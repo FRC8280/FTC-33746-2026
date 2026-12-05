@@ -11,7 +11,7 @@
     "heading": "linear",
     "locked": false,
     "startDeg": 90,
-    "endDeg": -93.1011432491228
+    "endDeg": -145.33254227068858
   },
   "lines": [
     {
@@ -19,7 +19,7 @@
       "name": "DriveToIntake",
       "endPoint": {
         "x": 14.255772441248235,
-        "y": 48.34660331321433,
+        "y": 46.7285218954668,
         "heading": "linear",
         "startDeg": 90,
         "endDeg": 180
@@ -68,8 +68,8 @@
       "id": "mx0l5v7q-zwxeo0",
       "name": "",
       "endPoint": {
-        "x": 36.73677483686258,
-        "y": 48.34660331321433,
+        "x": 35.349847907364705,
+        "y": 46.7285218954668,
         "heading": "linear",
         "startDeg": 180,
         "endDeg": 180
@@ -82,7 +82,8 @@
       "waitBeforeName": "",
       "waitAfterName": "",
       "hidden": false,
-      "isChain": false
+      "isChain": false,
+      "maxSpeed": 30
     },
     {
       "id": "mx9qyl9l-b9d5ak",
@@ -100,13 +101,14 @@
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
+      "waitAfterName": "",
+      "hidden": false
     },
     {
       "id": "mx9qzkt1-4hp5n3",
       "name": "",
       "endPoint": {
-        "x": 62.17538204700142,
+        "x": 62.18,
         "y": 128.91460125850776,
         "heading": "facingPoint",
         "reverse": false,
@@ -124,7 +126,128 @@
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mx9ssyk6-pmc8oe",
+      "name": "",
+      "endPoint": {
+        "x": 60,
+        "y": 106.5224091434442,
+        "heading": "tangential",
+        "reverse": false,
+        "targetX": 48.191087710286375,
+        "targetY": 140.6528830101451,
+        "startDeg": 0,
+        "endDeg": 0
+      },
+      "controlPoints": [],
+      "color": "#D88A8B",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mx9stjje-xzabk2",
+      "name": "",
+      "endPoint": {
+        "x": 47.88692692949789,
+        "y": 128.01,
+        "heading": "facingPoint",
+        "reverse": false,
+        "targetX": 48.19108771028637,
+        "targetY": 140.42172852189546
+      },
+      "controlPoints": [
+        {
+          "x": 46.5,
+          "y": 101.321304738667
+        }
+      ],
+      "color": "#DD7A97",
+      "eventMarkers": [
+        {
+          "id": "event-mx9sw6tj-n37r0u",
+          "name": "intakeOn",
+          "type": "parametric",
+          "position": 0.5,
+          "time": 18950,
+          "endTime": 18950,
+          "poseX": 50.5,
+          "poseY": 108.42,
+          "poseHeading": 0,
+          "lineIndex": 5
+        }
+      ],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "isChain": false,
+      "hidden": false
+    },
+    {
+      "id": "mx9sx2bm-0xqyf9",
+      "name": "",
+      "endPoint": {
+        "x": 49,
+        "y": 116.19083087196611,
+        "heading": "facingPoint",
+        "reverse": false,
+        "targetX": 49.346860151534614,
+        "targetY": 141.1151919866444
+      },
+      "controlPoints": [],
+      "color": "#A99655",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "maxSpeed": 20,
+      "hidden": false
+    },
+    {
+      "id": "mx9szhzk-q7dx0f",
+      "name": "",
+      "endPoint": {
+        "x": 62.18,
+        "y": 128.91460125850776,
+        "heading": "facingPoint",
+        "reverse": false,
+        "targetX": 59.05534865801978,
+        "targetY": 80.55271606523692
+      },
+      "controlPoints": [],
+      "color": "#558A56",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mx9t0q3h-se5rk4",
+      "name": "",
+      "endPoint": {
+        "x": 12.749068961088991,
+        "y": 94.72852189546678,
+        "heading": "tangential",
+        "reverse": false
+      },
+      "controlPoints": [],
+      "color": "#BA9985",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
     }
   ],
   "sequence": [
@@ -157,7 +280,7 @@
       "kind": "wait",
       "id": "mx0oic08-bfvt26",
       "name": "",
-      "durationMs": 2500,
+      "durationMs": 2700,
       "locked": false,
       "eventMarkers": []
     },
@@ -170,7 +293,7 @@
       "kind": "wait",
       "id": "mx9pa8ad-n8hx95",
       "name": "",
-      "durationMs": 1500,
+      "durationMs": 2300,
       "locked": false,
       "eventMarkers": [
         {
@@ -189,7 +312,7 @@
           "id": "event-mx9pafwx-164ucw",
           "name": "intakeOff",
           "type": "parametric",
-          "position": 0.58,
+          "position": 0.81,
           "time": 6259,
           "endTime": 6259,
           "poseX": 21.02,
@@ -229,11 +352,107 @@
       ]
     },
     {
+      "kind": "path",
+      "lineId": "mx9ssyk6-pmc8oe"
+    },
+    {
+      "kind": "wait",
+      "id": "mx9sv12d-8gf5q4",
+      "name": "",
+      "durationMs": 500,
+      "locked": false,
+      "eventMarkers": [
+        {
+          "id": "event-mx9sv6v6-tp5xd0",
+          "name": "extractorDown",
+          "type": "parametric",
+          "position": 0.5,
+          "time": 17753,
+          "endTime": 17753,
+          "poseX": 60,
+          "poseY": 100.05,
+          "poseHeading": 0,
+          "waitId": "mx9sv12d-8gf5q4"
+        }
+      ]
+    },
+    {
+      "kind": "path",
+      "lineId": "mx9stjje-xzabk2",
+      "isChain": false
+    },
+    {
       "kind": "wait",
       "id": "mx9rmkvs-l5vlwq",
       "name": "",
-      "durationMs": 5000,
+      "durationMs": 2000,
       "locked": false
+    },
+    {
+      "kind": "path",
+      "lineId": "mx9sx2bm-0xqyf9"
+    },
+    {
+      "kind": "wait",
+      "id": "mx9usu6t-04abrn",
+      "name": "",
+      "durationMs": 1000,
+      "locked": false,
+      "eventMarkers": [
+        {
+          "id": "event-mx9usxnv-613d1a",
+          "name": "extractorUp",
+          "type": "parametric",
+          "position": 0.7,
+          "time": 23238,
+          "endTime": 23238,
+          "poseX": 49,
+          "poseY": 116.19,
+          "poseHeading": 0,
+          "waitId": "mx9usu6t-04abrn"
+        },
+        {
+          "id": "event-mx9uszff-25iw10",
+          "name": "intakeOff",
+          "type": "parametric",
+          "position": 0.71,
+          "time": 23238,
+          "endTime": 23238,
+          "poseX": 49,
+          "poseY": 116.19,
+          "poseHeading": 0,
+          "waitId": "mx9usu6t-04abrn"
+        }
+      ]
+    },
+    {
+      "kind": "path",
+      "lineId": "mx9szhzk-q7dx0f"
+    },
+    {
+      "kind": "wait",
+      "id": "mx9t0d52-zigo8m",
+      "name": "",
+      "durationMs": 1000,
+      "locked": false,
+      "eventMarkers": [
+        {
+          "id": "event-mx9t0jmd-jkd6k0",
+          "name": "fire",
+          "type": "parametric",
+          "position": 0.5,
+          "time": 25198,
+          "endTime": 25198,
+          "poseX": 62.18,
+          "poseY": 128.91,
+          "poseHeading": 0,
+          "waitId": "mx9t0d52-zigo8m"
+        }
+      ]
+    },
+    {
+      "kind": "path",
+      "lineId": "mx9t0q3h-se5rk4"
     }
   ],
   "shapes": [

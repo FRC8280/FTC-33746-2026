@@ -25,7 +25,6 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  */
 @Autonomous(name = "Score One Start:Down", group = "Competition", preselectTeleOp = "TeleOp")
 
-@Disabled
 public class ScoreOneStartDownAuto extends TurtleTracerAuto {
     @Override
     protected Alliance alliance() {
