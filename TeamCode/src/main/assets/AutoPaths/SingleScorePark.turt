@@ -11,14 +11,14 @@
     "heading": "linear",
     "locked": false,
     "startDeg": 90,
-    "endDeg": -143.67796513602985
+    "endDeg": -90.90443402483027
   },
   "lines": [
     {
       "id": "line-mwu8ynji-3ib695",
       "name": "DriveToIntake",
       "endPoint": {
-        "x": 15.666185107251657,
+        "x": 15.642699370746115,
         "y": 48.34660331321433,
         "heading": "linear",
         "startDeg": 90,
@@ -68,7 +68,7 @@
       "id": "mx0l5v7q-zwxeo0",
       "name": "",
       "endPoint": {
-        "x": 17.58823529411765,
+        "x": 21.0182696358866,
         "y": 48.34660331321433,
         "heading": "linear",
         "startDeg": 180,
@@ -76,32 +76,7 @@
       },
       "controlPoints": [],
       "color": "#DA9585",
-      "eventMarkers": [
-        {
-          "id": "event-mx19wfut-i0d0ks",
-          "name": "intakeOff",
-          "type": "parametric",
-          "position": 0.91,
-          "time": 5469,
-          "endTime": 5469,
-          "poseX": 14.02,
-          "poseY": 48.35,
-          "poseHeading": 0,
-          "lineIndex": 1
-        },
-        {
-          "id": "event-mx19x4bn-u5gksl",
-          "name": "extractorUp",
-          "type": "parametric",
-          "position": 0.9,
-          "time": 5469,
-          "endTime": 5469,
-          "poseX": 14.02,
-          "poseY": 48.35,
-          "poseHeading": 0,
-          "lineIndex": 1
-        }
-      ],
+      "eventMarkers": [],
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
@@ -110,160 +85,44 @@
       "isChain": false
     },
     {
-      "id": "mx0l6306-tww2tr",
+      "id": "mx9qop6y-ue4ayb",
       "name": "",
       "endPoint": {
         "x": 60,
-        "y": 129.8235294117647,
-        "heading": "piecewise",
+        "y": 33.75407730833442,
+        "heading": "facingPoint",
         "startDeg": 180,
         "endDeg": 180,
-        "targetX": 72,
-        "targetY": 72,
-        "segments": [
-          {
-            "tStart": 0,
-            "tEnd": 0.79,
-            "heading": "tangential",
-            "reverse": true
-          },
-          {
-            "tStart": 0.79,
-            "tEnd": 1,
-            "heading": "facingPoint",
-            "reverse": false,
-            "targetX": 59.88235294117647,
-            "targetY": 83.29411764705883
-          }
-        ],
-        "reverse": true
-      },
-      "controlPoints": [
-        {
-          "x": 12.470588235294128,
-          "y": 81.52941176470588
-        }
-      ],
-      "color": "#ACBA65",
-      "eventMarkers": [],
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": "",
-      "hidden": false,
-      "isChain": false
-    },
-    {
-      "id": "mx0nm2e0-38f3wx",
-      "name": "",
-      "endPoint": {
-        "x": 49,
-        "y": 129.8235294117647,
-        "heading": "constant",
-        "reverse": true,
-        "degrees": -90
-      },
-      "controlPoints": [
-        {
-          "x": 55.78403247533759,
-          "y": 117.64881653086267
-        }
-      ],
-      "color": "#85DD7B",
-      "eventMarkers": [],
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": "",
-      "hidden": false,
-      "maxSpeed": 16
-    },
-    {
-      "id": "mx0nq19z-v4eowi",
-      "name": "",
-      "endPoint": {
-        "x": 49,
-        "y": 123.11418197752668,
-        "heading": "constant",
-        "degrees": 90,
-        "targetX": 59.8306050267614,
-        "targetY": 83.26795830855426,
-        "endDeg": -90
+        "targetX": 60.442275587517656,
+        "targetY": 1.2667265956080733
       },
       "controlPoints": [],
-      "color": "#BB6DCB",
-      "eventMarkers": [
-        {
-          "id": "event-mx1a3yyg-mao8bm",
-          "name": "intakeOff",
-          "type": "parametric",
-          "position": 0.91,
-          "time": 16524,
-          "endTime": 16524,
-          "poseX": 49,
-          "poseY": 127.52,
-          "poseHeading": 0,
-          "lineIndex": 4
-        },
-        {
-          "id": "event-mx1a4bys-gryoao",
-          "name": "extractorUp",
-          "type": "parametric",
-          "position": 0.91,
-          "time": 16524,
-          "endTime": 16524,
-          "poseX": 49,
-          "poseY": 127.52,
-          "poseHeading": 0,
-          "lineIndex": 4
-        }
-      ],
+      "color": "#656CCB",
+      "eventMarkers": [],
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": "",
-      "hidden": false,
-      "isChain": false
+      "waitAfterName": ""
     },
     {
-      "id": "mx0nt0b5-j7qpyp",
+      "id": "mx9qpmm1-x26rwo",
       "name": "",
       "endPoint": {
-        "x": 60,
-        "y": 123.11418197752668,
-        "heading": "constant",
-        "degrees": 270
+        "x": 62.537691023500706,
+        "y": 134,
+        "heading": "facingPoint",
+        "reverse": false,
+        "targetX": 60.442275587517656,
+        "targetY": 1.2667265956080733
       },
       "controlPoints": [],
-      "color": "#B759A6",
+      "color": "#BA86BA",
       "eventMarkers": [],
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
       "waitAfterName": "",
-      "hidden": false,
-      "isChain": false
-    },
-    {
-      "id": "mx0nu4xq-3j45lu",
-      "name": "",
-      "endPoint": {
-        "x": 15.666185107251657,
-        "y": 90.52149985625694,
-        "heading": "tangential",
-        "degrees": 270,
-        "startDeg": 270,
-        "endDeg": 270
-      },
-      "controlPoints": [],
-      "color": "#8CD8CC",
-      "eventMarkers": [],
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": "",
-      "hidden": false,
-      "isChain": false
+      "isChain": true
     }
   ],
   "sequence": [
@@ -296,7 +155,7 @@
       "kind": "wait",
       "id": "mx0oic08-bfvt26",
       "name": "",
-      "durationMs": 2000,
+      "durationMs": 2500,
       "locked": false,
       "eventMarkers": []
     },
@@ -306,118 +165,46 @@
       "isChain": false
     },
     {
-      "kind": "path",
-      "lineId": "mx0l6306-tww2tr",
-      "isChain": false
-    },
-    {
       "kind": "wait",
-      "id": "mx0nkpsc-rx3loe",
+      "id": "mx9pa8ad-n8hx95",
       "name": "",
       "durationMs": 1000,
       "locked": false,
       "eventMarkers": [
         {
-          "id": "event-mx19xx3y-qzn3zg",
-          "name": "fire",
+          "id": "event-mx9pa9jo-e6waa8",
+          "name": "extractorUp",
           "type": "parametric",
-          "position": 0,
-          "time": 9787,
-          "endTime": 9787,
-          "poseX": 60,
-          "poseY": 129.82,
+          "position": 0.5,
+          "time": 6259,
+          "endTime": 6259,
+          "poseX": 21.02,
+          "poseY": 48.35,
           "poseHeading": 0,
-          "waitId": "mx0nkpsc-rx3loe"
-        }
-      ]
-    },
-    {
-      "kind": "rotate",
-      "id": "mx0nkrnn-ceb2n4",
-      "name": "",
-      "degrees": 90,
-      "locked": false,
-      "eventMarkers": [
-        {
-          "id": "event-mx19y5th-2yweil",
-          "name": "extractorDown",
-          "type": "parametric",
-          "position": 0,
-          "time": 11297,
-          "endTime": 11297,
-          "poseX": 60,
-          "poseY": 129.82,
-          "poseHeading": 0,
-          "rotateId": "mx0nkrnn-ceb2n4"
+          "waitId": "mx9pa8ad-n8hx95"
         },
         {
-          "id": "event-mx1arjlz-o4hiyi",
-          "name": "intakeOn",
+          "id": "event-mx9pafwx-164ucw",
+          "name": "intakeOff",
           "type": "parametric",
-          "position": 0.85,
-          "time": 11297,
-          "endTime": 11297,
-          "poseX": 60,
-          "poseY": 129.82,
+          "position": 1,
+          "time": 6259,
+          "endTime": 6259,
+          "poseX": 21.02,
+          "poseY": 48.35,
           "poseHeading": 0,
-          "rotateId": "mx0nkrnn-ceb2n4"
+          "waitId": "mx9pa8ad-n8hx95"
         }
       ]
     },
     {
       "kind": "path",
-      "lineId": "mx0nm2e0-38f3wx"
-    },
-    {
-      "kind": "wait",
-      "id": "mx0oizqu-3u5s6z",
-      "name": "",
-      "durationMs": 2000,
-      "locked": false,
-      "eventMarkers": []
+      "lineId": "mx9qop6y-ue4ayb"
     },
     {
       "kind": "path",
-      "lineId": "mx0nq19z-v4eowi",
-      "isChain": false
-    },
-    {
-      "kind": "path",
-      "lineId": "mx0nt0b5-j7qpyp",
-      "isChain": false
-    },
-    {
-      "kind": "wait",
-      "id": "mx1a0dm2-n7rjd8",
-      "name": "",
-      "durationMs": 1000,
-      "locked": false,
-      "eventMarkers": [
-        {
-          "id": "event-mx1a0fjr-qim579",
-          "name": "fire",
-          "type": "parametric",
-          "position": 0,
-          "time": 20024,
-          "endTime": 20024,
-          "poseX": 60,
-          "poseY": 123.11,
-          "poseHeading": 0,
-          "waitId": "mx1a0dm2-n7rjd8"
-        }
-      ]
-    },
-    {
-      "kind": "path",
-      "lineId": "mx0nu4xq-3j45lu",
-      "isChain": false
-    },
-    {
-      "kind": "rotate",
-      "id": "mx0odhse-xh0olp",
-      "name": "",
-      "degrees": 0,
-      "locked": false
+      "lineId": "mx9qpmm1-x26rwo",
+      "isChain": true
     }
   ],
   "shapes": [

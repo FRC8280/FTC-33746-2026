@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.autos;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.autos.paths.SampleAutoPaths;
@@ -12,6 +13,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * the name, alliance, and paths class.
  */
 @Autonomous(name = "Sample Auto (Blue)", group = "Samples", preselectTeleOp = "TeleOp")
+@Disabled
 public class BlueSampleAuto extends TurtleTracerAuto {
     @Override
     protected Alliance alliance() {

@@ -28,6 +28,7 @@ import com.turtletracerlib.TurtleTracerReader;
 import com.turtletracerlib.pathing.NamedCommands;
 import com.turtletracerlib.pathing.ProgressTracker;
 import java.io.IOException;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
  * Call {@code Scheduler.reset();} in init(), start it with
@@ -47,18 +48,14 @@ public class DoubleScoreOneSide {
   private Pose DriveToIntake_line0_control1;
   private Pose point2;
   private Pose point3;
-  private Pose point3_line2_control1;
   private Pose point4;
-  private Pose point5;
-  private Pose point6;
+  private Pose point4_line3_control1;
 
   // Path chains
   private Path startPointTODriveToIntake;
   private Path DriveToIntakeTOpoint2;
   private Path point2TOpoint3;
   private Path point3TOpoint4;
-  private Path point4TOpoint5;
-  private Path point5TOpoint6;
 
   public DoubleScoreOneSide(final Follower follower, HardwareMap hw)
     throws IOException {
@@ -67,9 +64,9 @@ public class DoubleScoreOneSide {
     pp = new TurtleTracerReader("DoubleScoreOneSide.turt", hw.appContext);
     pp.onEvent("extractorDown", NamedCommands.getCommand("extractorDown"))
       .onEvent("intakeOn", NamedCommands.getCommand("intakeOn"))
-      .onEvent("intakeOff", NamedCommands.getCommand("intakeOff"))
+      .onEvent("fire", NamedCommands.getCommand("fire"))
       .onEvent("extractorUp", NamedCommands.getCommand("extractorUp"))
-      .onEvent("fire", NamedCommands.getCommand("fire"));
+      .onEvent("intakeOff", NamedCommands.getCommand("intakeOff"));
 
     tracker = new ProgressTracker(follower, null);
 
@@ -79,37 +76,32 @@ public class DoubleScoreOneSide {
     DriveToIntake_line0_control1 = pp.get("DriveToIntake_line0_control1");
     point2 = pp.get("point2");
     point3 = pp.get("point3");
-    point3_line2_control1 = pp.get("point3_line2_control1");
     point4 = pp.get("point4");
-    point5 = pp.get("point5");
-    point6 = pp.get("point6");
+    point4_line3_control1 = pp.get("point4_line3_control1");
 
     follower.setPose(startPoint);
   }
 
   public void buildPaths() {
+    // Max speeds are set through Constants.foresightConfig (Pedro's "Modifying Constants").
+    // If the build fails with "cannot find symbol ... foresightConfig", your Constants class needs a public static ForesightConfig foresightConfig that your Follower is built from.
     startPointTODriveToIntake = curve(
       startPoint,
       p.of(50.294, 49.706, 0.0),
       DriveToIntake
     ).linear(Math.toRadians(90), Math.toRadians(180));
 
-    DriveToIntakeTOpoint2 = line(DriveToIntake, point2).linear(
-      Math.toRadians(180),
-      Math.toRadians(180)
-    );
+    DriveToIntakeTOpoint2 = line(DriveToIntake, point2)
+      .linear(Math.toRadians(180), Math.toRadians(180))
+      .with(Constants.foresightConfig.maxVelocityConstraint.at(20.0));
 
-    point2TOpoint3 = curve(point2, p.of(12.471, 81.529, 0.0), point3).heading(
-      Interpolator.piecewise()
-        .until(0.79, Interpolator.tangent.reverse())
-        .until(1, Interpolator.facingPoint(p.of(59.882, 83.294, 0.0)))
-    );
+    point2TOpoint3 = line(point2, point3).tangent();
 
-    point3TOpoint4 = line(point3, point4).reverseTangent();
-
-    point4TOpoint5 = line(point4, point5).reverseTangent();
-
-    point5TOpoint6 = line(point5, point6).reverseTangent();
+    point3TOpoint4 = curve(
+      point3,
+      p.of(68.473, 97.924, 0.0),
+      point4
+    ).facingPoint(p.of(59.518, 79.859, 0.0));
   }
 
   public Command command() {
@@ -135,41 +127,38 @@ public class DoubleScoreOneSide {
         PedroCommands.follow(follower, startPointTODriveToIntake),
         Commands.infinite(() -> tracker.update())
       ),
-      Commands.waitMs(2000),
-      Commands.instant(() -> {
-        tracker.clearPathEvents();
-        pp.registerLineEvents(tracker, 1, 0);
-        tracker.setCurrentPath(DriveToIntakeTOpoint2);
-      }),
+      Commands.waitMs(2700),
+      PedroCommands.follow(follower, DriveToIntakeTOpoint2),
       Groups.race(
-        PedroCommands.follow(follower, DriveToIntakeTOpoint2),
-        Commands.infinite(() -> tracker.update())
+        Commands.waitMs(1500),
+        Groups.sequential(
+          Commands.waitMs(825),
+          Commands.instant(() -> {
+            tracker.registerEvent("extractorUp", 0.550);
+            tracker.executeEvent("extractorUp");
+          }),
+          Commands.waitMs(45),
+          Commands.instant(() -> {
+            tracker.registerEvent("intakeOff", 0.580);
+            tracker.executeEvent("intakeOff");
+          }),
+          Commands.waitMs(630)
+        )
       ),
       PedroCommands.follow(follower, point2TOpoint3),
+      PedroCommands.follow(follower, point3TOpoint4),
       Groups.race(
         Commands.waitMs(1000),
         Groups.sequential(
-          Commands.waitMs(0),
+          Commands.waitMs(160),
           Commands.instant(() -> {
-            tracker.registerEvent("fire", 0.000);
+            tracker.registerEvent("fire", 0.160);
             tracker.executeEvent("fire");
           }),
-          Commands.waitMs(1000)
+          Commands.waitMs(840)
         )
       ),
-      Commands.instant(() -> {
-        follower.hold(follower.pose().withHeading(0.000));
-        follower.algorithm().reset();
-      }),
-      Commands.waitUntil(
-        () ->
-          Math.abs(
-            com.pedropathing.utils.Angle.error(follower.pose().heading(), 0.000)
-          ) < 0.01
-      ),
-      PedroCommands.follow(follower, point3TOpoint4),
-      PedroCommands.follow(follower, point4TOpoint5),
-      PedroCommands.follow(follower, point5TOpoint6)
+      Commands.waitMs(5000)
     );
   }
 }

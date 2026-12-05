@@ -9,6 +9,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
@@ -27,6 +28,8 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  */
 @Configurable
 @Autonomous(name = "Partner Tip (Sample)", group = "Samples", preselectTeleOp = "TeleOp")
+@Disabled
+
 public class PartnerTipAuto extends TurtleTracerAuto {
     /** How long to wait for the partner to tip the HIVE before going ourselves. */
     public static double WAIT_FOR_TIP_MS = 5000;

@@ -276,9 +276,8 @@ Tune in Panels, with the robot on the field against a flower:
 | `SHAKE_SERVO_PERIOD_MS` | IntakeSubsystem | 250 | Time for one full rock of the bar |
 | `SHAKE_AUTO_MS` | IntakeSubsystem | 1500 | How long the Auto version shakes |
 | `SHAKE_DRIVE_IN` | DriveSubsystem | 0.25 | Robot swing forward and back, in inches. 0 = robot still |
-| `SHAKE_DRIVE_PERIOD_MS` | DriveSubsystem | 500 | Time for one full rock of the robot |
-| `SHAKE_DRIVE_KP` / `SHAKE_DRIVE_MIN_POWER` | DriveSubsystem | 0.25 / 0.08 | Raise if the swing on the Driver Station is smaller than `SHAKE_DRIVE_IN` |
-| `SHAKE_DRIVE_MAX_POWER` | DriveSubsystem | 0.4 | Cap on the drive power, so it stays gentle |
+| `SHAKE_DRIVE_POWER` | DriveSubsystem | 0.3 | Drive power for each stroke. It drives until it's `SHAKE_DRIVE_IN` past the start, then reverses. Raise it if the swing on the Driver Station stays near 0 |
+| `SHAKE_STROKE_TIMEOUT_MS` | DriveSubsystem | 400 | A stroke blocked by a wall or a flower reverses after this long anyway |
 
 ### Shoot only if the partner tips the HIVE (`waitForTag`)
 

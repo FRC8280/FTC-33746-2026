@@ -4,6 +4,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.autos.paths.ScoreOneStartDownPart1;
@@ -23,6 +24,8 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * the normal TeamCode configuration after saving (Sloth doesn't reload asset files).
  */
 @Autonomous(name = "Score One Start:Down", group = "Competition", preselectTeleOp = "TeleOp")
+
+@Disabled
 public class ScoreOneStartDownAuto extends TurtleTracerAuto {
     @Override
     protected Alliance alliance() {

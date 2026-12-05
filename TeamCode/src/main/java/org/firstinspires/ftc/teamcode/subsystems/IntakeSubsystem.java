@@ -5,6 +5,7 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -30,6 +31,7 @@ import java.util.function.DoubleSupplier;
  * pressing the bumper to drop the bar would interrupt the trigger command that runs the roller.
  */
 @Configurable
+@Disabled
 public class IntakeSubsystem implements Subsystem {
     // Robot Configuration names
     public static final String INTAKE_MOTOR = "intake";

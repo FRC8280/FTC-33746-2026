@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * configuration (Sloth doesn't reload asset files). Adding or removing paths, waits, turns or
  * markers, or moving a curve's control point: re-export DoubleScoreOneSide.java too.
  */
-@Autonomous(name = "Double Score One Side", group = "Competition", preselectTeleOp = "TeleOp")
+@Autonomous(name = "Double Score Auto", group = "Competition", preselectTeleOp = "TeleOp")
 public class DoubleScoreOneSideAuto extends TurtleTracerAuto {
     @Override
     protected Alliance alliance() {

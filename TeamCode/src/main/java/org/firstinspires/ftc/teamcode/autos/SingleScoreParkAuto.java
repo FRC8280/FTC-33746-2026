@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.autos;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.autos.paths.SingleScorePark;
@@ -16,6 +17,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * markers, or moving a curve's control point: re-export SingleScorePark.java too.
  */
 @Autonomous(name = "Single Score Park", group = "Competition", preselectTeleOp = "TeleOp")
+@Disabled
 public class SingleScoreParkAuto extends TurtleTracerAuto {
     @Override
     protected Alliance alliance() {

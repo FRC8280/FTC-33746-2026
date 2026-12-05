@@ -10,6 +10,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
@@ -20,6 +21,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * Good for a first test after tuning: drive 24" forward, shoot, intake on the way back.
  */
 @Autonomous(name = "Hand-Written Ivy Auto", group = "Samples", preselectTeleOp = "TeleOp")
+@Disabled
 public class HandWrittenIvyAuto extends TurtleTracerAuto {
     private final PoseFactory p = PoseFactory.degrees();
 
