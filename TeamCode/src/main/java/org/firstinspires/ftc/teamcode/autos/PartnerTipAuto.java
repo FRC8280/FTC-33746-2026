@@ -28,7 +28,6 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  */
 @Configurable
 @Autonomous(name = "Partner Tip (Sample)", group = "Samples", preselectTeleOp = "TeleOp")
-@Disabled
 
 public class PartnerTipAuto extends TurtleTracerAuto {
     /** How long to wait for the partner to tip the HIVE before going ourselves. */

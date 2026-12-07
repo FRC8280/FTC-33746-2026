@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * markers, or moving a curve's control point: re-export DoubleScoreStartUp.java too.
  */
 @Autonomous(name = "Double Score Start:Up", group = "Competition", preselectTeleOp = "TeleOp")
-@Disabled
+
 public class DoubleScoreStartUpAuto extends TurtleTracerAuto {
     @Override
     protected Alliance alliance() {
