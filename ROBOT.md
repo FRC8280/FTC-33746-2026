@@ -98,7 +98,7 @@ configuration (which runs `removeSlothRemote` first). Sloth's README has the det
 | Input | Action |
 |---|---|
 | Left stick / right stick X | Drive, strafe / turn |
-| Left trigger | Hold: intake at a set speed (`INTAKE_POWER`). Counts as held past 20% (`INTAKE_TRIGGER_PRESS`). The bar tilts `INTAKE_TILT` (0.03) from UP toward DOWN while the intake pulls in, in TeleOp and Auto (`intakeOn`) |
+| Left trigger | Hold: intake at a set speed (`INTAKE_POWER`). Counts as held past 20% (`INTAKE_TRIGGER_PRESS`). The bar tilts from UP toward DOWN by `LEFT_INTAKE_TILT` / `RIGHT_INTAKE_TILT` (0.03 each, set per servo) while the intake pulls in, in TeleOp and Auto (`intakeOn`) |
 | Left bumper | Hold: bar DOWN **and the intake runs** (`INTAKE_POWER`). Release: bar back UP, intake stops |
 | Right bumper | Hold: intake in reverse (`REVERSE_POWER`), to clear a jam. Wins over the left trigger and left bumper |
 | X (Square) | Turn to face this alliance's AprilTag (PID, see "Aim at the AprilTag" below). The left stick still drives. Right stick past 20% cancels it |

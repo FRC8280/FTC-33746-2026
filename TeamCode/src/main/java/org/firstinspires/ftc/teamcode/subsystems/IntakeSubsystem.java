@@ -61,11 +61,12 @@ public class IntakeSubsystem implements Subsystem {
     public static double RIGHT_FILTER = 0.33;
 
     /**
-     * While the roller pulls in and the bar is UP, the bar tilts this far toward DOWN, in servo units
-     * (0.01 is about 3° on a 300° servo), to fit the intake geometry. It goes back to UP when the
-     * roller stops or reverses. 0 = no tilt.
+     * While the roller pulls in and the bar is UP, each servo tilts this far toward DOWN, in servo
+     * units (0.01 is about 3° on a 300° servo), to fit the intake geometry. Set separately so both
+     * sides of the bar can be evened out. It goes back to UP when the roller stops or reverses. 0 = no tilt.
      */
-    public static double INTAKE_TILT = 0.03;
+    public static double LEFT_INTAKE_TILT = 0.03;
+    public static double RIGHT_INTAKE_TILT = 0.03;
 
     // ---- Pollen shake (TeleOp dpad down, Auto "shakePollen"): the bar rocks around wherever it is.
     /** How far each servo swings either side of its position, in servo units (0.01 is about 3° on a 300° servo). 0 = no rocking. */
@@ -129,8 +130,8 @@ public class IntakeSubsystem implements Subsystem {
         double right = rightPosition(extractorPosition) + shakeOffset;
         if (tilted && extractorPosition == Extractor.UP) {
             // Toward DOWN, whichever way that is for each servo.
-            left += Math.signum(LEFT_DOWN - LEFT_UP) * INTAKE_TILT;
-            right += Math.signum(RIGHT_DOWN - RIGHT_UP) * INTAKE_TILT;
+            left += Math.signum(LEFT_DOWN - LEFT_UP) * LEFT_INTAKE_TILT;
+            right += Math.signum(RIGHT_DOWN - RIGHT_UP) * RIGHT_INTAKE_TILT;
         }
         setExtractorServos(Range.clip(left, 0, 1), Range.clip(right, 0, 1));
     }
