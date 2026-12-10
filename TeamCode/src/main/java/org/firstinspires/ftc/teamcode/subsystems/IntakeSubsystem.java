@@ -60,6 +60,13 @@ public class IntakeSubsystem implements Subsystem {
     public static double RIGHT_DOWN = 0.44;//0.5;
     public static double RIGHT_FILTER = 0.33;
 
+    /**
+     * While the roller pulls in and the bar is UP, the bar tilts this far toward DOWN, in servo units
+     * (0.01 is about 3° on a 300° servo), to fit the intake geometry. It goes back to UP when the
+     * roller stops or reverses. 0 = no tilt.
+     */
+    public static double INTAKE_TILT = 0.03;
+
     // ---- Pollen shake (TeleOp dpad down, Auto "shakePollen"): the bar rocks around wherever it is.
     /** How far each servo swings either side of its position, in servo units (0.01 is about 3° on a 300° servo). 0 = no rocking. */
     public static double SHAKE_SERVO_AMPLITUDE = 0.0;
@@ -79,6 +86,7 @@ public class IntakeSubsystem implements Subsystem {
     private final Servo extractorLeft, extractorRight;
     private Extractor extractorPosition = Extractor.UP;
     private boolean shaking = false;
+    private boolean tilted = false;
     private long shakeStartNanos;
 
     public IntakeSubsystem(HardwareMap hardwareMap) {
@@ -98,6 +106,12 @@ public class IntakeSubsystem implements Subsystem {
 
     public void setRollerPower(double power) {
         intakeMotor.setPower(power);
+        // Only move the servos when the tilt changes: TeleOp calls this every loop.
+        boolean tilt = power > TRIGGER_DEADBAND;
+        if (tilt != tilted) {
+            tilted = tilt;
+            if (!shaking) applyExtractorServos(0);
+        }
     }
 
     public boolean isRunning() {
@@ -106,7 +120,19 @@ public class IntakeSubsystem implements Subsystem {
 
     public void setExtractor(Extractor position) {
         extractorPosition = position;
-        setExtractorServos(leftPosition(position), rightPosition(position));
+        applyExtractorServos(0);
+    }
+
+    /** Sends the servos to the bar's position, plus the intake tilt (at UP) and a shake offset. */
+    private void applyExtractorServos(double shakeOffset) {
+        double left = leftPosition(extractorPosition) + shakeOffset;
+        double right = rightPosition(extractorPosition) + shakeOffset;
+        if (tilted && extractorPosition == Extractor.UP) {
+            // Toward DOWN, whichever way that is for each servo.
+            left += Math.signum(LEFT_DOWN - LEFT_UP) * INTAKE_TILT;
+            right += Math.signum(RIGHT_DOWN - RIGHT_UP) * INTAKE_TILT;
+        }
+        setExtractorServos(Range.clip(left, 0, 1), Range.clip(right, 0, 1));
     }
 
     private static double leftPosition(Extractor position) {
@@ -153,9 +179,7 @@ public class IntakeSubsystem implements Subsystem {
         double t = (System.nanoTime() - shakeStartNanos) / 1e6;
         double offset = SHAKE_SERVO_AMPLITUDE * Math.sin(2 * Math.PI * t / Math.max(SHAKE_SERVO_PERIOD_MS, 20));
         // The right servo is reversed in code, so the same offset moves both sides of the bar the same way.
-        setExtractorServos(
-                Range.clip(leftPosition(extractorPosition) + offset, 0, 1),
-                Range.clip(rightPosition(extractorPosition) + offset, 0, 1));
+        applyExtractorServos(offset);
     }
 
     public Extractor extractorPosition() {
@@ -259,7 +283,8 @@ public class IntakeSubsystem implements Subsystem {
         telemetry.addData("Intake", "power %.2f  %.0f RPM  ticks %d",
                 intakeMotor.getPower(), intakeMotor.getVelocity() / TICKS_PER_OUTPUT_REV * 60,
                 intakeMotor.getCurrentPosition());
-        telemetry.addData("Extractor", "%s%s  (L %.2f  R %.2f)", extractorPosition, shaking ? " shaking" : "",
+        telemetry.addData("Extractor", "%s%s%s  (L %.2f  R %.2f)", extractorPosition,
+                tilted && extractorPosition == Extractor.UP ? " tilted" : "", shaking ? " shaking" : "",
                 leftServoPosition(), rightServoPosition());
     }
 }
