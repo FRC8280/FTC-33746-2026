@@ -312,7 +312,7 @@ return sequential(part1.command(), robot.fireOnTip(), part2.command());
 
 - `robot.fireOnTip()` shoots once the tag is confirmed **and has stopped moving**: the tags show as
   soon as the CELL starts to tip, so it waits until their center stays within `TAG_STILL_DEG` (0.5°)
-  for `TAG_STILL_MS` (250 ms), or `TAG_STILL_TIMEOUT_MS` (1500 ms) after the tag showed if they never
+  for `TAG_STILL_MS` (250 ms), or `TAG_STILL_TIMEOUT_MS` (4000 ms) after the tag showed if they never
   settle. The Driver Station "Tag wait" line says which. If no tag shows at all, it shoots after `FIRE_IF_TAG_WAIT_MS` (5000, in
   Panels). Either way it ends as soon as the arm finishes its launch stroke. The robot is
   always empty before part 2 goes to intake.
