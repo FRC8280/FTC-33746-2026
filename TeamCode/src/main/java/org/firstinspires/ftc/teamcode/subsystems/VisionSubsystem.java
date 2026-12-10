@@ -69,6 +69,15 @@ public class VisionSubsystem implements Subsystem {
      */
     public static long FIRE_IF_TAG_WAIT_MS = 5000;
 
+    // ---- After the tag shows, wait for the CELL to finish tipping (fireOnTip and "fireIfTag").
+    // The tags come into view as soon as the CELL starts to tip, so the shot waits for them to stop moving.
+    /** The tags count as still while their center stays within this many degrees... */
+    public static double TAG_STILL_DEG = 0.5;
+    /** ...for this long. */
+    public static long TAG_STILL_MS = 250;
+    /** Shoot anyway this long after the tag was confirmed, even if the tags never settle. */
+    public static long TAG_STILL_TIMEOUT_MS = 1500;
+
     /**
      * Aim at the center of at most this many tags per cluster: the biggest in the image, which are
      * the raised pair. Any extra tags in view are ignored.
@@ -84,6 +93,7 @@ public class VisionSubsystem implements Subsystem {
         /** Alliance tags from this cluster in view but left out of the aim point (beyond AIM_MAX_TAGS). */
         public final List<Integer> ignoredIds = new ArrayList<>();
         public double xDegrees;
+        public double yDegrees;
         public double areaPercent;
     }
 
@@ -147,12 +157,14 @@ public class VisionSubsystem implements Subsystem {
                 if (t.ids.size() < Math.max(1, AIM_MAX_TAGS)) {
                     t.ids.add(tag.id);
                     t.xDegrees += tag.xDegrees;
+                    t.yDegrees += tag.yDegrees;
                     t.areaPercent += tag.areaPercent;
                 } else {
                     t.ignoredIds.add(tag.id);
                 }
             }
             t.xDegrees /= t.ids.size(); // halfway between the tags used
+            t.yDegrees /= t.ids.size();
             if (best == null || t.areaPercent > best.areaPercent) best = t;
         }
         return best;
@@ -211,6 +223,44 @@ public class VisionSubsystem implements Subsystem {
                         waitMs(timeoutMs)),
                 instant(() -> waitStatus = seen[0] ? "tag seen, running the tag action" : "timed out, running the backup"),
                 conditional(() -> seen[0], ifSeen, ifTimedOut));
+    }
+
+    /**
+     * For Autos, after {@link #waitForTag}: ends once the tag cluster's center has stayed within
+     * TAG_STILL_DEG of one spot for TAG_STILL_MS (the CELL has finished tipping), or after
+     * TAG_STILL_TIMEOUT_MS. If the tags drop out of view, the still timer starts over.
+     */
+    public Command waitForTagStill() {
+        ElapsedTime total = new ElapsedTime();
+        ElapsedTime still = new ElapsedTime();
+        double[] anchor = {Double.NaN, Double.NaN};
+        return Command.build()
+                .setStart(() -> {
+                    total.reset();
+                    still.reset();
+                    anchor[0] = Double.NaN;
+                    waitStatus = "tag seen, waiting for it to stop moving";
+                })
+                .setDone(() -> {
+                    Target t = lastTarget;
+                    if (t == null) {
+                        anchor[0] = Double.NaN; // out of view: not still
+                    } else if (Double.isNaN(anchor[0])
+                            || Math.hypot(t.xDegrees - anchor[0], t.yDegrees - anchor[1]) > TAG_STILL_DEG) {
+                        anchor[0] = t.xDegrees; // moved: start timing from here
+                        anchor[1] = t.yDegrees;
+                        still.reset();
+                    }
+                    if (!Double.isNaN(anchor[0]) && still.milliseconds() >= TAG_STILL_MS) {
+                        waitStatus = String.format("tag still after %.0f ms, shooting", total.milliseconds());
+                        return true;
+                    }
+                    if (total.milliseconds() >= TAG_STILL_TIMEOUT_MS) {
+                        waitStatus = "tag never settled, shooting at the timeout";
+                        return true;
+                    }
+                    return false;
+                });
     }
 
     // Started at INIT so the driver can check the tags are seen before the match.

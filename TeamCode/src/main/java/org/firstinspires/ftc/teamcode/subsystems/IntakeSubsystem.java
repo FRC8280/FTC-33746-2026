@@ -52,12 +52,12 @@ public class IntakeSubsystem implements Subsystem {
     // Tune them with the robot on blocks (2b. Intake Test) so the bar can't hit anything.
     // The right servo is reversed in code, so its numbers should land close to the left's.
     public static double LEFT_UP = 0.15;
-    public static double LEFT_DOWN = 0.44;//0.5;
+    public static double LEFT_DOWN = 0.46;//0.5;
     /** Where pollen gets picked up and nectar doesn't. */
     public static double LEFT_FILTER = 0.33;
 
     public static double RIGHT_UP = 0.15;
-    public static double RIGHT_DOWN = 0.44;//0.5;
+    public static double RIGHT_DOWN = 0.46;//0.5;
     public static double RIGHT_FILTER = 0.33;
 
     /**
@@ -65,8 +65,8 @@ public class IntakeSubsystem implements Subsystem {
      * units (0.01 is about 3° on a 300° servo), to fit the intake geometry. Set separately so both
      * sides of the bar can be evened out. It goes back to UP when the roller stops or reverses. 0 = no tilt.
      */
-    public static double LEFT_INTAKE_TILT = 0.03;
-    public static double RIGHT_INTAKE_TILT = 0.03;
+    public static double LEFT_INTAKE_TILT = 0.045;
+    public static double RIGHT_INTAKE_TILT = 0.05;
 
     // ---- Pollen shake (TeleOp dpad down, Auto "shakePollen"): the bar rocks around wherever it is.
     /** How far each servo swings either side of its position, in servo units (0.01 is about 3° on a 300° servo). 0 = no rocking. */

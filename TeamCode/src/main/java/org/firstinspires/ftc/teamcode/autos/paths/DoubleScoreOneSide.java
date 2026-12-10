@@ -165,19 +165,19 @@ public class DoubleScoreOneSide {
       Commands.waitMs(2700),
       PedroCommands.follow(follower, DriveToIntakeTOpoint2),
       Groups.race(
-        Commands.waitMs(2300),
+        Commands.waitMs(500),
         Groups.sequential(
-          Commands.waitMs(1265),
+          Commands.waitMs(275),
           Commands.instant(() -> {
             tracker.registerEvent("extractorUp", 0.550);
             tracker.executeEvent("extractorUp");
           }),
-          Commands.waitMs(598),
+          Commands.waitMs(130),
           Commands.instant(() -> {
             tracker.registerEvent("intakeOff", 0.810);
             tracker.executeEvent("intakeOff");
           }),
-          Commands.waitMs(437)
+          Commands.waitMs(95)
         )
       ),
       PedroCommands.follow(follower, point2TOpoint3),

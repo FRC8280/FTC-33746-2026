@@ -247,7 +247,7 @@ Type these exactly as marker names in Turtle Tracer. They are registered before 
 | `intakeOn` / `intakeOff` / `intakeReverse` | Intake roller |
 | `extractorDown` / `extractorFilter` / `extractorUp` | Flower extraction bar to DOWN, FILTER (pollen only), or UP |
 | `fire` | One full catapult shot, at the 4-ball power |
-| `fireIfTag` | Shoots as soon as our HIVE tag is confirmed, or after `FIRE_IF_TAG_WAIT_MS` (5000, in Panels) if it never shows. Always one shot |
+| `fireIfTag` | Shoots once our HIVE tag is confirmed and has stopped moving (see below), or after `FIRE_IF_TAG_WAIT_MS` (5000, in Panels) if it never shows. Always one shot |
 | `shakePollen` | Rocks the bar and the robot for `SHAKE_AUTO_MS` (1500) to shake pollen loose. Put it at 0 on a wait at least that long; on a path only the bar shakes |
 
 To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subsystem's `registerNamedCommands()`.
@@ -310,8 +310,11 @@ ScoreOneStartDownPart1 part1 = new ScoreOneStartDownPart1(robot.drive.follower()
 return sequential(part1.command(), robot.fireOnTip(), part2.command());
 ```
 
-- `robot.fireOnTip()` shoots the moment the tag is confirmed, or after `FIRE_IF_TAG_WAIT_MS` (5000, in
-  Panels) if it never shows, then ends as soon as the arm finishes its launch stroke. The robot is
+- `robot.fireOnTip()` shoots once the tag is confirmed **and has stopped moving**: the tags show as
+  soon as the CELL starts to tip, so it waits until their center stays within `TAG_STILL_DEG` (0.5°)
+  for `TAG_STILL_MS` (250 ms), or `TAG_STILL_TIMEOUT_MS` (1500 ms) after the tag showed if they never
+  settle. The Driver Station "Tag wait" line says which. If no tag shows at all, it shoots after `FIRE_IF_TAG_WAIT_MS` (5000, in
+  Panels). Either way it ends as soon as the arm finishes its launch stroke. The robot is
   always empty before part 2 goes to intake.
 - Part 2's start point must be exactly where part 1 ends. Move the waiting spot in both files.
 - Turtle Tracer draws part 2's starting heading from its first path, so its preview may show the robot

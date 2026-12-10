@@ -129,14 +129,14 @@ public class Robot {
             subsystem.registerNamedCommands();
         }
 
-        // A marker that needs two subsystems. "fireIfTag" shoots as soon as our HIVE tag is
-        // confirmed, or after VisionSubsystem.FIRE_IF_TAG_WAIT_MS if it never shows, so the robot
+        // A marker that needs two subsystems. "fireIfTag" shoots once our HIVE tag is confirmed
+        // and has stopped moving (the CELL finished tipping), or after VisionSubsystem.FIRE_IF_TAG_WAIT_MS if it never shows, so the robot
         // is always empty before it goes to intake. The sequence doesn't wait on it: put it at the
         // start of a Turtle Tracer wait about 1 s longer than FIRE_IF_TAG_WAIT_MS so the robot stays
         // put until the late shot is out.
         NamedCommands.registerCommand("fireIfTag", () -> vision.waitForTag(
                 VisionSubsystem.FIRE_IF_TAG_WAIT_MS,
-                instant(() -> shooter.markerShot().schedule()),
+                sequential(vision.waitForTagStill(), instant(() -> shooter.markerShot().schedule())),
                 instant(() -> shooter.markerShot().schedule())).schedule());
 
         // "shakePollen" rocks the bar and the robot for IntakeSubsystem.SHAKE_AUTO_MS. The sequence
@@ -185,14 +185,15 @@ public class Robot {
     }
 
     /**
-     * For Autos: shoot the moment our HIVE tag is confirmed (the partner tipped it), or after
+     * For Autos: shoot once our HIVE tag is confirmed (the partner tipped it) and has stopped moving
+     * (VisionSubsystem.waitForTagStill: the CELL finished tipping, or TAG_STILL_TIMEOUT_MS), or after
      * VisionSubsystem.FIRE_IF_TAG_WAIT_MS if it never shows, then end as soon as the ball is out.
      * Put it between two Turtle Tracer exports so the robot leaves the moment it has shot:
      * {@code sequential(part1.command(), robot.fireOnTip(), part2.command())}.
      */
     public Command fireOnTip() {
         return sequential(
-                vision.waitForTag(VisionSubsystem.FIRE_IF_TAG_WAIT_MS, instant(() -> { }), instant(() -> { })),
+                vision.waitForTag(VisionSubsystem.FIRE_IF_TAG_WAIT_MS, vision.waitForTagStill(), instant(() -> { })),
                 instant(() -> shooter.markerShot().schedule()),
                 shooter.waitForBallOut());
     }

@@ -108,9 +108,10 @@ public class MainTeleOp extends LinearOpMode {
                 // Options: set "driver forward" to where the robot faces now (field-centric only).
                 .onPress(() -> DriveSubsystem.FIELD_CENTRIC && gamepad1.options, robot.drive::setDriverForward)
                 // Share: re-home the catapult (drives the arm down to its stop and re-zeros).
-                .onPress(() -> gamepad1.share, robot.shooter::home)
+                .onPress(() -> gamepad1.share, robot.shooter::home);
                 // Dpad down: hold to shake pollen loose (bar servos and the robot rock a little).
-                .whileActive(robot.shakePollenWhileHeld(() -> gamepad1.dpad_down));
+                //.whileActive(robot.shakePollenWhileHeld(() -> gamepad1.dpad_down))
+                ;
 
         boolean lastA = false;
         while (opModeInInit()) {

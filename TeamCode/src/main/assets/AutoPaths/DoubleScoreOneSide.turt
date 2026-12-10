@@ -155,8 +155,8 @@
       "id": "mx9stjje-xzabk2",
       "name": "",
       "endPoint": {
-        "x": 47.88692692949789,
-        "y": 128.01,
+        "x": 49,
+        "y": 128.91460125850776,
         "heading": "facingPoint",
         "reverse": false,
         "targetX": 48.19108771028637,
@@ -293,7 +293,7 @@
       "kind": "wait",
       "id": "mx9pa8ad-n8hx95",
       "name": "",
-      "durationMs": 2300,
+      "durationMs": 500,
       "locked": false,
       "eventMarkers": [
         {
