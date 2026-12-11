@@ -83,9 +83,9 @@ public class ScoreOneStartDownPart2 {
   public void buildPaths() {
     // Max speeds are set through Constants.foresightConfig (Pedro's "Modifying Constants").
     // If the build fails with "cannot find symbol ... foresightConfig", your Constants class needs a public static ForesightConfig foresightConfig that your Follower is built from.
-    startPointTOpoint1 = curve(startPoint, p.of(49.000, 92.000, 0.0), point1)
+    startPointTOpoint1 = curve(startPoint, p.of(60.000, 104.566, 0.0), point1)
       .heading(Interpolator.constant(Math.toRadians(-90)).reverse())
-      .with(Constants.foresightConfig.maxVelocityConstraint.at(16.0));
+      .with(Constants.foresightConfig.maxVelocityConstraint.at(25.0));
 
     point1TOpoint2 = line(point1, point2).constant(Math.toRadians(90));
 

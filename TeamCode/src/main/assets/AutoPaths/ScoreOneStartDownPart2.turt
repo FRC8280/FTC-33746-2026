@@ -11,23 +11,23 @@
     "heading": "linear",
     "locked": false,
     "startDeg": 90,
-    "endDeg": 0
+    "endDeg": 5.252148118181708
   },
   "lines": [
     {
       "id": "mx0nm2e0-38f3wx",
       "name": "",
       "endPoint": {
-        "x": 47.74845267605855,
-        "y": 131.9316723528123,
+        "x": 47.75,
+        "y": 131.75,
         "heading": "constant",
         "reverse": true,
         "degrees": -90
       },
       "controlPoints": [
         {
-          "x": 49,
-          "y": 92
+          "x": 60,
+          "y": 104.5656527577249
         }
       ],
       "color": "#85DD7B",
@@ -37,7 +37,7 @@
       "waitBeforeName": "",
       "waitAfterName": "",
       "hidden": false,
-      "maxSpeed": 16
+      "maxSpeed": 25
     },
     {
       "id": "mx0nq19z-v4eowi",
@@ -109,8 +109,8 @@
       "id": "mx0nu4xq-3j45lu",
       "name": "",
       "endPoint": {
-        "x": 15.31,
-        "y": 123.11418197752668,
+        "x": 11.61152818800565,
+        "y": 118.66607654095337,
         "heading": "tangential",
         "degrees": 270,
         "startDeg": 270,
