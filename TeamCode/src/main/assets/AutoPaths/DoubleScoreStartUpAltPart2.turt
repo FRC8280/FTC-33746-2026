@@ -1,0 +1,297 @@
+{
+  "version": "2.7.1",
+  "header": {
+    "info": "Created with Turtle Tracer",
+    "copyright": "Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.",
+    "link": "https://github.com/Mallen220/TurtleTracer"
+  },
+  "startPoint": {
+    "x": 60,
+    "y": 15,
+    "heading": "linear",
+    "locked": false,
+    "startDeg": 90,
+    "endDeg": 90
+  },
+  "lines": [
+    {
+      "id": "line-mwu8ynji-3ib695-alt",
+      "name": "DriveToIntake",
+      "endPoint": {
+        "x": 14.26,
+        "y": 46.73,
+        "heading": "linear",
+        "startDeg": 90,
+        "endDeg": 180
+      },
+      "controlPoints": [
+        {
+          "x": 50.29411764705882,
+          "y": 49.705882352941174
+        }
+      ],
+      "color": "#8CD6B8",
+      "eventMarkers": [
+        {
+          "id": "event-mx19vlsp-bsmx9e-alt",
+          "name": "extractorDown",
+          "type": "parametric",
+          "position": 0,
+          "time": 2068,
+          "endTime": 2068,
+          "poseX": 42.76,
+          "poseY": 38.94,
+          "poseHeading": 0,
+          "lineIndex": 0
+        },
+        {
+          "id": "event-mx1aqpqa-je7c24-alt",
+          "name": "intakeOn",
+          "type": "parametric",
+          "position": 0.84,
+          "time": 2068,
+          "endTime": 2068,
+          "poseX": 42.76,
+          "poseY": 38.94,
+          "poseHeading": 0,
+          "lineIndex": 0
+        }
+      ],
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mxiefzpu-n4awvj-alt",
+      "name": "",
+      "endPoint": {
+        "x": 23.357133684345712,
+        "y": 48.34660331321433,
+        "heading": "linear",
+        "startDeg": 180,
+        "endDeg": 180
+      },
+      "controlPoints": [],
+      "color": "#DAA7CA",
+      "eventMarkers": [
+        {
+          "id": "event-mxj54xfg-0dtcr6-alt",
+          "name": "extractorUp",
+          "type": "parametric",
+          "position": 0.58,
+          "time": 2820,
+          "endTime": 2820,
+          "poseX": 19.51,
+          "poseY": 48.35,
+          "poseHeading": 0,
+          "lineIndex": 1
+        },
+        {
+          "id": "event-mxj5560p-ae67ky-alt",
+          "name": "intakeOff",
+          "type": "parametric",
+          "position": 0.83,
+          "time": 2820,
+          "endTime": 2820,
+          "poseX": 19.51,
+          "poseY": 48.35,
+          "poseHeading": 0,
+          "lineIndex": 1
+        }
+      ],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mxiednj8-xl0jxq-alt",
+      "name": "",
+      "endPoint": {
+        "x": 60,
+        "y": 15,
+        "heading": "facingPoint",
+        "startDeg": 180,
+        "endDeg": 180,
+        "targetX": 59.05534865801978,
+        "targetY": 58.5930396815205
+      },
+      "controlPoints": [],
+      "color": "#5677D9",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mxif1mk4-rj0k2x-alt",
+      "name": "",
+      "endPoint": {
+        "x": 16.011544882496466,
+        "y": 92,
+        "heading": "tangential",
+        "reverse": false
+      },
+      "controlPoints": [
+        {
+          "x": 10,
+          "y": 39.84422755875177
+        }
+      ],
+      "color": "#BAB7A8",
+      "eventMarkers": [
+        {
+          "id": "event-mxj6xez8-b296ee-alt",
+          "name": "intakeOff",
+          "type": "parametric",
+          "position": 0,
+          "time": 11831,
+          "endTime": 11831,
+          "poseX": 24,
+          "poseY": 46.67,
+          "poseHeading": 0,
+          "lineIndex": 3
+        }
+      ],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    }
+  ],
+  "sequence": [
+    {
+      "kind": "wait",
+      "id": "part2-placeholder-wait-alt-p2",
+      "name": "",
+      "durationMs": 100,
+      "locked": false,
+      "eventMarkers": []
+    },
+    {
+      "kind": "path",
+      "lineId": "line-mwu8ynji-3ib695-alt"
+    },
+    {
+      "kind": "wait",
+      "id": "mxj5eog1-5mgmmn-alt-p2",
+      "name": "",
+      "durationMs": 2700,
+      "locked": false
+    },
+    {
+      "kind": "path",
+      "lineId": "mxiefzpu-n4awvj-alt"
+    },
+    {
+      "kind": "path",
+      "lineId": "mxiednj8-xl0jxq-alt"
+    },
+    {
+      "kind": "rotate",
+      "id": "mxj636gz-8n91eb-alt-p2",
+      "name": "",
+      "degrees": 90,
+      "locked": false
+    },
+    {
+      "kind": "wait",
+      "id": "mxj628np-a1jja3-alt-p2",
+      "name": "",
+      "durationMs": 500,
+      "locked": false,
+      "eventMarkers": [
+        {
+          "id": "event-mxj62htc-qz64zb-alt",
+          "name": "fire",
+          "type": "parametric",
+          "position": 0,
+          "time": 7567,
+          "endTime": 7567,
+          "poseX": 60,
+          "poseY": 15,
+          "poseHeading": 0,
+          "waitId": "mxj628np-a1jja3-alt-p2"
+        }
+      ]
+    },
+    {
+      "kind": "path",
+      "lineId": "mxif1mk4-rj0k2x-alt"
+    },
+    {
+      "kind": "rotate",
+      "id": "mxj63xez-s5mcij-alt-p2",
+      "name": "",
+      "degrees": 0,
+      "locked": false
+    },
+    {
+      "kind": "wait",
+      "id": "mxj642y8-4y4tog-alt-p2",
+      "name": "",
+      "durationMs": 500,
+      "locked": false
+    }
+  ],
+  "shapes": [
+    {
+      "id": "biobuzz-hive-red",
+      "name": "HiveRedSide",
+      "vertices": [
+        {
+          "x": 46.5,
+          "y": 92
+        },
+        {
+          "x": 46.5,
+          "y": 52
+        },
+        {
+          "x": 49,
+          "y": 52
+        },
+        {
+          "x": 49,
+          "y": 92
+        }
+      ],
+      "color": "#3f3f3f",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    },
+    {
+      "id": "biobuzz-hive-blue",
+      "name": "HiveBlueSide",
+      "vertices": [
+        {
+          "x": 95,
+          "y": 92
+        },
+        {
+          "x": 95,
+          "y": 52
+        },
+        {
+          "x": 97.5,
+          "y": 52
+        },
+        {
+          "x": 97.5,
+          "y": 92
+        }
+      ],
+      "color": "#3f3f3f",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    }
+  ],
+  "extraData": {}
+}

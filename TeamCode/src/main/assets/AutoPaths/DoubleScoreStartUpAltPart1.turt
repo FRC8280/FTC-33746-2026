@@ -1,0 +1,252 @@
+{
+  "version": "2.7.1",
+  "header": {
+    "info": "Created with Turtle Tracer",
+    "copyright": "Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.",
+    "link": "https://github.com/Mallen220/TurtleTracer"
+  },
+  "startPoint": {
+    "x": 60,
+    "y": 8,
+    "heading": "linear",
+    "locked": false,
+    "startDeg": 90,
+    "endDeg": 91.24139233857045
+  },
+  "lines": [
+    {
+      "id": "mxif0236-n4t7s3-alt",
+      "name": "",
+      "endPoint": {
+        "x": 13.698471811994347,
+        "y": 20.170797482984476,
+        "heading": "tangential",
+        "reverse": false
+      },
+      "controlPoints": [
+        {
+          "x": 12.487864389366894,
+          "y": 33.48259920380121
+        }
+      ],
+      "color": "#CAC55A",
+      "eventMarkers": [
+        {
+          "id": "event-mxj5yw0t-21jl8t-alt",
+          "name": "extractorDown",
+          "type": "parametric",
+          "position": 0.06,
+          "time": 1218,
+          "endTime": 1218,
+          "poseX": 23.34,
+          "poseY": 24.84,
+          "poseHeading": 0,
+          "lineIndex": 0
+        },
+        {
+          "id": "event-mxj5zclx-vuxnbi-alt",
+          "name": "intakeOn",
+          "type": "parametric",
+          "position": 0.84,
+          "time": 1218,
+          "endTime": 1218,
+          "poseX": 23.34,
+          "poseY": 24.84,
+          "poseHeading": 0,
+          "lineIndex": 0
+        }
+      ],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mxj6dlnx-tr984v-alt",
+      "name": "",
+      "endPoint": {
+        "x": 10.23,
+        "y": 10.92461795299859,
+        "heading": "constant",
+        "reverse": false,
+        "degrees": 270
+      },
+      "controlPoints": [],
+      "color": "#5A9C78",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "id": "mxj5zo2w-dfap8w-alt",
+      "name": "",
+      "endPoint": {
+        "x": 10.23,
+        "y": 21.30178502632593,
+        "heading": "constant",
+        "reverse": false,
+        "degrees": 270
+      },
+      "controlPoints": [],
+      "color": "#B5CD6C",
+      "eventMarkers": [
+        {
+          "id": "event-mxj6075b-42te35-alt",
+          "name": "extractorUp",
+          "type": "parametric",
+          "position": 0.01,
+          "time": 5873,
+          "endTime": 5873,
+          "poseX": 10.23,
+          "poseY": 18.66,
+          "poseHeading": 0,
+          "lineIndex": 2
+        }
+      ],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mxif17a3-fr1t5c-alt",
+      "name": "",
+      "endPoint": {
+        "x": 60,
+        "y": 15,
+        "heading": "tangential",
+        "reverse": false
+      },
+      "controlPoints": [
+        {
+          "x": 57.91986644407348,
+          "y": 10.231154488249643
+        }
+      ],
+      "color": "#896569",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    }
+  ],
+  "sequence": [
+    {
+      "kind": "wait",
+      "id": "mx0ohmt4-18n6te-alt-p1",
+      "name": "",
+      "durationMs": 500,
+      "locked": false,
+      "eventMarkers": [
+        {
+          "id": "event-mx19t0p6-4yn0rv-alt",
+          "name": "fire",
+          "type": "parametric",
+          "position": 0,
+          "time": 500,
+          "endTime": 500,
+          "poseX": 60,
+          "poseY": 8,
+          "poseHeading": 0,
+          "waitId": "mx0ohmt4-18n6te-alt-p1"
+        }
+      ]
+    },
+    {
+      "kind": "path",
+      "lineId": "mxif0236-n4t7s3-alt"
+    },
+    {
+      "kind": "path",
+      "lineId": "mxj6dlnx-tr984v-alt"
+    },
+    {
+      "kind": "wait",
+      "id": "mxj5zylt-pt1cd2-alt-p1",
+      "name": "",
+      "durationMs": 2000,
+      "locked": false
+    },
+    {
+      "kind": "path",
+      "lineId": "mxj5zo2w-dfap8w-alt"
+    },
+    {
+      "kind": "path",
+      "lineId": "mxif17a3-fr1t5c-alt"
+    },
+    {
+      "kind": "rotate",
+      "id": "mxj636gz-8n91eb-alt-p1",
+      "name": "",
+      "degrees": 90,
+      "locked": false
+    },
+    {
+      "kind": "wait",
+      "id": "mxj5igho-l7bwgg-alt-p1",
+      "name": "",
+      "durationMs": 500,
+      "locked": false
+    }
+  ],
+  "shapes": [
+    {
+      "id": "biobuzz-hive-red",
+      "name": "HiveRedSide",
+      "vertices": [
+        {
+          "x": 46.5,
+          "y": 92
+        },
+        {
+          "x": 46.5,
+          "y": 52
+        },
+        {
+          "x": 49,
+          "y": 52
+        },
+        {
+          "x": 49,
+          "y": 92
+        }
+      ],
+      "color": "#3f3f3f",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    },
+    {
+      "id": "biobuzz-hive-blue",
+      "name": "HiveBlueSide",
+      "vertices": [
+        {
+          "x": 95,
+          "y": 92
+        },
+        {
+          "x": 95,
+          "y": 52
+        },
+        {
+          "x": 97.5,
+          "y": 52
+        },
+        {
+          "x": 97.5,
+          "y": 92
+        }
+      ],
+      "color": "#3f3f3f",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    }
+  ],
+  "extraData": {}
+}
