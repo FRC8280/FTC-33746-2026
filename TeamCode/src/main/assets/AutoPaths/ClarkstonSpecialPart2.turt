@@ -7,31 +7,30 @@
   },
   "startPoint": {
     "x": 59.62308976499294,
-    "y": 24.856042121484535,
-    "heading": "constant",
+    "y": 14,
+    "heading": "linear",
     "locked": false,
-    "degrees": 0,
-    "startDeg": 0,
-    "endDeg": 0
+    "startDeg": 85.91209460432788,
+    "endDeg": 160.95849814487394
   },
   "lines": [
     {
       "id": "mxig5wpz-759x1z",
       "name": "",
       "endPoint": {
-        "x": 10,
-        "y": 118.30627969693077,
-        "heading": "constant",
+        "x": 14.160780788493643,
+        "y": 117.84397072043149,
+        "heading": "tangential",
         "degrees": 0
       },
       "controlPoints": [
         {
-          "x": 61.95967638371645,
-          "y": 125.93437780916912
+          "x": 67.73853858995761,
+          "y": 127.55245922691665
         },
         {
-          "x": 69.10042378322845,
-          "y": 98.53242583793501
+          "x": 66.09541543598307,
+          "y": 99.91935276743287
         }
       ],
       "color": "#8855BD",
@@ -39,13 +38,28 @@
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
+      "waitAfterName": "",
+      "hidden": false
     }
   ],
   "sequence": [
     {
       "kind": "path",
       "lineId": "mxig5wpz-759x1z"
+    },
+    {
+      "kind": "rotate",
+      "id": "mxj86bli-i85g9x",
+      "name": "",
+      "degrees": 0,
+      "locked": false
+    },
+    {
+      "kind": "wait",
+      "id": "mxj86g7g-iz565j",
+      "name": "",
+      "durationMs": 1000,
+      "locked": false
     }
   ],
   "shapes": [

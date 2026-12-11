@@ -45,30 +45,19 @@ public class DoubleScoreStartUp25Part2 {
   private Pose startPoint;
   private Pose point1;
   private Pose point1_line0_control1;
-  private Pose point2;
-  private Pose point3;
-  private Pose point4;
-  private Pose point4_line3_control1;
-  private Pose point5;
-  private Pose point5_line4_control1;
 
   // Path chains
   private Path startPointTOpoint1;
-  private Path point1TOpoint2;
-  private Path point2TOpoint3;
-  private Path point3TOpoint4;
-  private Path point4TOpoint5;
 
   public DoubleScoreStartUp25Part2(final Follower follower, HardwareMap hw)
     throws IOException {
     this.follower = follower;
 
-    pp = new TurtleTracerReader("DoubleScoreStartUp25Part2.turt", hw.appContext);
-    pp.onEvent("extractorDown", NamedCommands.getCommand("extractorDown"))
-      .onEvent("intakeOn", NamedCommands.getCommand("intakeOn"))
-      .onEvent("extractorUp", NamedCommands.getCommand("extractorUp"))
-      .onEvent("intakeOff", NamedCommands.getCommand("intakeOff"))
-      .onEvent("fire", NamedCommands.getCommand("fire"));
+    pp = new TurtleTracerReader(
+      "DoubleScoreStartUp25Part2.turt",
+      hw.appContext
+    );
+    pp.onEvent("intakeOff", NamedCommands.getCommand("intakeOff"));
 
     tracker = new ProgressTracker(follower, null);
 
@@ -76,12 +65,6 @@ public class DoubleScoreStartUp25Part2 {
     startPoint = pp.get("startPoint");
     point1 = pp.get("point1");
     point1_line0_control1 = pp.get("point1_line0_control1");
-    point2 = pp.get("point2");
-    point3 = pp.get("point3");
-    point4 = pp.get("point4");
-    point4_line3_control1 = pp.get("point4_line3_control1");
-    point5 = pp.get("point5");
-    point5_line4_control1 = pp.get("point5_line4_control1");
 
     follower.setPose(startPoint);
   }
@@ -89,17 +72,9 @@ public class DoubleScoreStartUp25Part2 {
   public void buildPaths() {
     startPointTOpoint1 = curve(
       startPoint,
-      p.of(12.488, 33.483, 0.0),
+      p.of(10.000, 39.844, 0.0),
       point1
     ).tangent();
-
-    point1TOpoint2 = line(point1, point2).constant(Math.toRadians(270));
-
-    point2TOpoint3 = line(point2, point3).constant(Math.toRadians(270));
-
-    point3TOpoint4 = curve(point3, p.of(57.920, 10.231, 0.0), point4).tangent();
-
-    point4TOpoint5 = curve(point4, p.of(10.000, 39.844, 0.0), point5).tangent();
   }
 
   public Command command() {
@@ -113,48 +88,6 @@ public class DoubleScoreStartUp25Part2 {
       }),
       Groups.race(
         PedroCommands.follow(follower, startPointTOpoint1),
-        Commands.infinite(() -> tracker.update())
-      ),
-      PedroCommands.follow(follower, point1TOpoint2),
-      Commands.waitMs(2000),
-      Commands.instant(() -> {
-        tracker.clearPathEvents();
-        pp.registerLineEvents(tracker, 2, 0);
-        tracker.setCurrentPath(point2TOpoint3);
-      }),
-      Groups.race(
-        PedroCommands.follow(follower, point2TOpoint3),
-        Commands.infinite(() -> tracker.update())
-      ),
-      PedroCommands.follow(follower, point3TOpoint4),
-      Commands.instant(() -> {
-        follower.hold(follower.pose().withHeading(1.571));
-        follower.algorithm().reset();
-      }),
-      Commands.waitUntil(
-        () ->
-          Math.abs(
-            com.pedropathing.utils.Angle.error(follower.pose().heading(), 1.571)
-          ) < 0.01
-      ),
-      Groups.race(
-        Commands.waitMs(500),
-        Groups.sequential(
-          Commands.waitMs(0),
-          Commands.instant(() -> {
-            tracker.registerEvent("fire", 0.000);
-            tracker.executeEvent("fire");
-          }),
-          Commands.waitMs(500)
-        )
-      ),
-      Commands.instant(() -> {
-        tracker.clearPathEvents();
-        pp.registerLineEvents(tracker, 4, 0);
-        tracker.setCurrentPath(point4TOpoint5);
-      }),
-      Groups.race(
-        PedroCommands.follow(follower, point4TOpoint5),
         Commands.infinite(() -> tracker.update())
       ),
       Commands.instant(() -> {

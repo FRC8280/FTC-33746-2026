@@ -67,16 +67,27 @@ public class ClarkstonSpecialPart2 {
   public void buildPaths() {
     startPointTOpoint1 = curve(
       startPoint,
-      p.of(61.960, 125.934, 0.0),
-      p.of(69.100, 98.532, 0.0),
+      p.of(67.739, 127.552, 0.0),
+      p.of(66.095, 99.919, 0.0),
       point1
-    ).constant(Math.toRadians(0));
+    ).tangent();
   }
 
   public Command command() {
     buildPaths();
     return Groups.sequential(
-      PedroCommands.follow(follower, startPointTOpoint1)
+      PedroCommands.follow(follower, startPointTOpoint1),
+      Commands.instant(() -> {
+        follower.hold(follower.pose().withHeading(0.000));
+        follower.algorithm().reset();
+      }),
+      Commands.waitUntil(
+        () ->
+          Math.abs(
+            com.pedropathing.utils.Angle.error(follower.pose().heading(), 0.000)
+          ) < 0.01
+      ),
+      Commands.waitMs(1000)
     );
   }
 }

@@ -11,7 +11,7 @@
     "heading": "linear",
     "locked": false,
     "startDeg": 0,
-    "endDeg": 0,
+    "endDeg": 89.81746342605743,
     "reverse": true
   },
   "lines": [
@@ -30,22 +30,25 @@
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
+      "waitAfterName": "",
+      "hidden": false
     },
     {
       "id": "mxig34yk-bj0cl8",
       "name": "",
       "endPoint": {
-        "x": 59.62308976499294,
-        "y": 24.856042121484535,
-        "heading": "constant",
+        "x": 59.62,
+        "y": 14,
+        "heading": "facingPoint",
         "reverse": false,
-        "degrees": 0
+        "degrees": 0,
+        "targetX": 59.74881212276872,
+        "targetY": 54.432258893026855
       },
       "controlPoints": [
         {
-          "x": 59.62308976499294,
-          "y": 6.1065879029151535
+          "x": 37.663413381276484,
+          "y": 23.44317452163867
         }
       ],
       "color": "#6B7CCB",
@@ -54,7 +57,8 @@
       "waitAfterMs": 0,
       "waitBeforeName": "",
       "waitAfterName": "",
-      "isChain": true
+      "isChain": true,
+      "hidden": false
     }
   ],
   "sequence": [
@@ -62,7 +66,7 @@
       "kind": "wait",
       "id": "mx0ohmt4-18n6te",
       "name": "",
-      "durationMs": 10000,
+      "durationMs": 9000,
       "locked": false,
       "eventMarkers": []
     },
