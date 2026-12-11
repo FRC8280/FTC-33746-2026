@@ -192,8 +192,16 @@ public class Robot {
      * {@code sequential(part1.command(), robot.fireOnTip(), part2.command())}.
      */
     public Command fireOnTip() {
+        return fireOnTip(VisionSubsystem.FIRE_IF_TAG_WAIT_MS);
+    }
+
+    /**
+     * Same as {@link #fireOnTip()}, but waits {@code flipWaitMs} for the flip (for the first tag to
+     * show) before it shoots anyway, so each Auto can fit the wait to its own timing.
+     */
+    public Command fireOnTip(double flipWaitMs) {
         return sequential(
-                vision.waitForTag(VisionSubsystem.FIRE_IF_TAG_WAIT_MS, vision.waitForTagStill(), instant(() -> { })),
+                vision.waitForTag(flipWaitMs, vision.waitForTagStill(), instant(() -> { })),
                 instant(() -> shooter.markerShot().schedule()),
                 shooter.waitForBallOut());
     }

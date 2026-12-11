@@ -244,7 +244,18 @@ public class DoubleScoreOneSide {
           Commands.waitMs(500)
         )
       ),
-      PedroCommands.follow(follower, point8TOpoint9)
+      PedroCommands.follow(follower, point8TOpoint9),
+      Commands.instant(() -> {
+        follower.hold(follower.pose().withHeading(0.000));
+        follower.algorithm().reset();
+      }),
+      Commands.waitUntil(
+        () ->
+          Math.abs(
+            com.pedropathing.utils.Angle.error(follower.pose().heading(), 0.000)
+          ) < 0.01
+      ),
+      Commands.waitMs(2000)
     );
   }
 }

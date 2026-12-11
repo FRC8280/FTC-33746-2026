@@ -67,7 +67,7 @@ public class VisionSubsystem implements Subsystem {
      * the start of a Turtle Tracer wait about 1000 ms longer than this, so the robot stays put until
      * the shot is out.
      */
-    public static long FIRE_IF_TAG_WAIT_MS = 5000;
+    public static long FIRE_IF_TAG_WAIT_MS = 15000;
 
     // ---- After the tag shows, wait for the CELL to finish tipping (fireOnTip and "fireIfTag").
     // The tags come into view as soon as the CELL starts to tip, so the shot waits for them to stop moving.

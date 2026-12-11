@@ -43,10 +43,12 @@ public class SingleScorePark {
   // Poses
   private Pose startPoint;
   private Pose point1;
-  private Pose point1_line0_control1;
+  private Pose point2;
+  private Pose point2_line1_control1;
 
   // Path chains
   private Path startPointTOpoint1;
+  private Path point1TOpoint2;
 
   public SingleScorePark(final Follower follower, HardwareMap hw)
     throws IOException {
@@ -63,22 +65,22 @@ public class SingleScorePark {
     // Load poses
     startPoint = pp.get("startPoint");
     point1 = pp.get("point1");
-    point1_line0_control1 = pp.get("point1_line0_control1");
+    point2 = pp.get("point2");
+    point2_line1_control1 = pp.get("point2_line1_control1");
 
     follower.setPose(startPoint);
   }
 
   public void buildPaths() {
-    startPointTOpoint1 = curve(
-      startPoint,
-      p.of(9.618, 35.759, 0.0),
-      point1
-    ).tangent();
+    startPointTOpoint1 = line(startPoint, point1).tangent();
+
+    point1TOpoint2 = curve(point1, p.of(9.618, 35.759, 0.0), point2).tangent();
   }
 
   public Command command() {
     buildPaths();
     return Groups.sequential(
+      PedroCommands.follow(follower, startPointTOpoint1),
       Groups.race(
         Commands.waitMs(500),
         Groups.sequential(
@@ -90,7 +92,18 @@ public class SingleScorePark {
           Commands.waitMs(500)
         )
       ),
-      PedroCommands.follow(follower, startPointTOpoint1)
+      PedroCommands.follow(follower, point1TOpoint2),
+      Commands.instant(() -> {
+        follower.hold(follower.pose().withHeading(0.000));
+        follower.algorithm().reset();
+      }),
+      Commands.waitUntil(
+        () ->
+          Math.abs(
+            com.pedropathing.utils.Angle.error(follower.pose().heading(), 0.000)
+          ) < 0.01
+      ),
+      Commands.waitMs(2000)
     );
   }
 }

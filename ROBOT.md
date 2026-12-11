@@ -247,7 +247,7 @@ Type these exactly as marker names in Turtle Tracer. They are registered before 
 | `intakeOn` / `intakeOff` / `intakeReverse` | Intake roller |
 | `extractorDown` / `extractorFilter` / `extractorUp` | Flower extraction bar to DOWN, FILTER (pollen only), or UP |
 | `fire` | One full catapult shot, at the 4-ball power |
-| `fireIfTag` | Shoots once our HIVE tag is confirmed and has stopped moving (see below), or after `FIRE_IF_TAG_WAIT_MS` (5000, in Panels) if it never shows. Always one shot |
+| `fireIfTag` | Shoots once our HIVE tag is confirmed and has stopped moving (see below), or after `FIRE_IF_TAG_WAIT_MS` (15000, in Panels) if it never shows. Always one shot |
 | `shakePollen` | Rocks the bar and the robot for `SHAKE_AUTO_MS` (1500) to shake pollen loose. Put it at 0 on a wait at least that long; on a path only the bar shakes |
 
 To add one, call `NamedCommands.registerCommand("name", () -> ...)` in that subsystem's `registerNamedCommands()`.
@@ -313,9 +313,12 @@ return sequential(part1.command(), robot.fireOnTip(), part2.command());
 - `robot.fireOnTip()` shoots once the tag is confirmed **and has stopped moving**: the tags show as
   soon as the CELL starts to tip, so it waits until their center stays within `TAG_STILL_DEG` (0.5°)
   for `TAG_STILL_MS` (750 ms), or `TAG_STILL_TIMEOUT_MS` (15000 ms) after the tag showed if they never
-  settle. The Driver Station "Tag wait" line says which. If no tag shows at all, it shoots after `FIRE_IF_TAG_WAIT_MS` (5000, in
+  settle. The Driver Station "Tag wait" line says which. If no tag shows at all, it shoots after `FIRE_IF_TAG_WAIT_MS` (15000, in
   Panels). Either way it ends as soon as the arm finishes its launch stroke. The robot is
   always empty before part 2 goes to intake.
+- Each Auto can set its own flip wait: `robot.fireOnTip(FLIP_WAIT_MS)`. Score One Start:Down uses 15000 and
+  Clarkston Special 10000 (`FLIP_WAIT_MS` in each Auto class, in Panels; change it before INIT).
+  `robot.fireOnTip()` with no number uses `FIRE_IF_TAG_WAIT_MS`.
 - Part 2's start point must be exactly where part 1 ends. Move the waiting spot in both files.
 - Turtle Tracer draws part 2's starting heading from its first path, so its preview may show the robot
   facing the wrong way at the start. On the robot it doesn't matter: part 1's pose carries over.
@@ -323,12 +326,17 @@ return sequential(part1.command(), robot.fireOnTip(), part2.command());
 
 **Simpler, slower: the `fireIfTag` marker.** It shoots as soon as a tag is confirmed, or at
 `FIRE_IF_TAG_WAIT_MS` if not, but the sequence can't move on early. Put it at 0 on a wait about
-1000 ms longer than `FIRE_IF_TAG_WAIT_MS` (6000 by default); the robot sits out the whole wait.
+1000 ms longer than `FIRE_IF_TAG_WAIT_MS` (16000 by default); the robot sits out the whole wait.
 
 `autos/PartnerTipAuto.java` ("Partner Tip (Sample)") is a complete example with placeholder poses.
 `WAIT_FOR_TIP_MS` is in Panels.
 
 ## Limelight 3A
+
+**Configuration (web UI):** <http://limelight.local:5801/>, with the laptop on the robot's Wi-Fi. Pipelines,
+exposure and camera settings are set there and saved on the Limelight itself, not in the robot code.
+
+**To do: calibrate the Limelight.** It hasn't been calibrated yet.
 
 `opmodes/test/LimelightTagTest` ("5. Limelight Tag Test") prints every AprilTag in view: ID, family, angles, and area.
 It doesn't move the robot and doesn't use botpose or localization. Set up an AprilTag pipeline in slot 0 in

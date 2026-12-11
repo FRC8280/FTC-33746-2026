@@ -11,7 +11,7 @@
     "heading": "linear",
     "locked": false,
     "startDeg": 90,
-    "endDeg": -145.33254227068858
+    "endDeg": -142.94089285053838
   },
   "lines": [
     {
@@ -155,8 +155,8 @@
       "id": "mx9stjje-xzabk2",
       "name": "",
       "endPoint": {
-        "x": 49,
-        "y": 128.91460125850776,
+        "x": 50,
+        "y": 128.91,
         "heading": "facingPoint",
         "reverse": false,
         "targetX": 48.19108771028637,
@@ -235,7 +235,7 @@
       "id": "mx9t0q3h-se5rk4",
       "name": "",
       "endPoint": {
-        "x": 12.749068961088991,
+        "x": 16.91078078849364,
         "y": 94.72852189546678,
         "heading": "tangential",
         "reverse": false
@@ -453,6 +453,20 @@
     {
       "kind": "path",
       "lineId": "mx9t0q3h-se5rk4"
+    },
+    {
+      "kind": "rotate",
+      "id": "mxj32jxn-k0qvyg",
+      "name": "",
+      "degrees": 0,
+      "locked": false
+    },
+    {
+      "kind": "wait",
+      "id": "mxj32rm9-4vou05",
+      "name": "",
+      "durationMs": 2000,
+      "locked": false
     }
   ],
   "shapes": [

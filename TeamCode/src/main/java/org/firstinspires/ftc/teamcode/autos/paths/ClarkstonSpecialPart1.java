@@ -67,9 +67,7 @@ public class ClarkstonSpecialPart1 {
   public void buildPaths() {
     startPointTOpoint1 = path(
       line(startPoint, point1).tangent(),
-      curve(point1, p.of(59.623, 6.107, 0.0), point2).constant(
-        Math.toRadians(0)
-      )
+      curve(point1, p.of(59.623, 6.107, 0.0), point2).tangent()
     );
   }
 
