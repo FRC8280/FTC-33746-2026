@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * markers, or moving a curve's control point: re-export SingleScorePark.java too.
  */
 @Autonomous(name = "Single Score Park", group = "Competition", preselectTeleOp = "TeleOp")
-@Disabled
+
 public class SingleScoreParkAuto extends TurtleTracerAuto {
     @Override
     protected Alliance alliance() {

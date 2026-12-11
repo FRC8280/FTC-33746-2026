@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * Good for a first test after tuning: drive 24" forward, shoot, intake on the way back.
  */
 @Autonomous(name = "Hand-Written Ivy Auto", group = "Samples", preselectTeleOp = "TeleOp")
-@Disabled
+
 public class HandWrittenIvyAuto extends TurtleTracerAuto {
     private final PoseFactory p = PoseFactory.degrees();
 
