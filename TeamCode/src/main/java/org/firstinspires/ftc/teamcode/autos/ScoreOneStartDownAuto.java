@@ -23,7 +23,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * Both exports read their .turt from TeamCode/src/main/assets/AutoPaths/ at INIT, so deploy with
  * the normal TeamCode configuration after saving (Sloth doesn't reload asset files).
  */
-@Autonomous(name = "Score One Start:Down", group = "Competition", preselectTeleOp = "TeleOp")
+@Autonomous(name = "2 Duet - Limelight Start:Dn", group = "Competition", preselectTeleOp = "TeleOp")
 
 public class ScoreOneStartDownAuto extends TurtleTracerAuto {
     @Override

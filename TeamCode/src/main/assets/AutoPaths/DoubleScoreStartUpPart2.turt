@@ -8,13 +8,79 @@
   "startPoint": {
     "x": 60,
     "y": 24.975215102093227,
-    "heading": "constant",
+    "heading": "linear",
     "locked": false,
-    "startDeg": 100.27030052890825,
-    "endDeg": 100.27030052890825,
-    "degrees": 100.27030052890825
+    "startDeg": 169.94780689474032,
+    "endDeg": 86.01947198847859
   },
-  "lines": [],
+  "lines": [
+    {
+      "id": "mxif0236-n4t7s3",
+      "name": "",
+      "endPoint": {
+        "x": 10,
+        "y": 11.155772441248233,
+        "heading": "tangential",
+        "reverse": false
+      },
+      "controlPoints": [
+        {
+          "x": 8.095929112623605,
+          "y": 34.17606266855015
+        }
+      ],
+      "color": "#CAC55A",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "id": "mxif17a3-fr1t5c",
+      "name": "",
+      "endPoint": {
+        "x": 60,
+        "y": 24.975215102093227,
+        "heading": "tangential",
+        "reverse": false
+      },
+      "controlPoints": [
+        {
+          "x": 63.236419673815355,
+          "y": 11.155772441248233
+        }
+      ],
+      "color": "#896569",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "id": "mxif1mk4-rj0k2x",
+      "name": "",
+      "endPoint": {
+        "x": 13.929626300243994,
+        "y": 96.31629639142162,
+        "heading": "tangential",
+        "reverse": false
+      },
+      "controlPoints": [
+        {
+          "x": 10,
+          "y": 39.84422755875177
+        }
+      ],
+      "color": "#BAB7A8",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    }
+  ],
   "sequence": [
     {
       "kind": "wait",
@@ -23,6 +89,18 @@
       "durationMs": 100,
       "locked": false,
       "eventMarkers": []
+    },
+    {
+      "kind": "path",
+      "lineId": "mxif0236-n4t7s3"
+    },
+    {
+      "kind": "path",
+      "lineId": "mxif17a3-fr1t5c"
+    },
+    {
+      "kind": "path",
+      "lineId": "mxif1mk4-rj0k2x"
     }
   ],
   "shapes": [

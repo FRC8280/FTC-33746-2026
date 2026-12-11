@@ -38,62 +38,42 @@ public class SingleScorePark {
 
   private final Follower follower;
   private final PoseFactory p = PoseFactory.degrees();
-  private TurtleTracerReader pp;
   private ProgressTracker tracker;
 
   // Poses
   private Pose startPoint;
-  private Pose DriveToIntake;
-  private Pose DriveToIntake_line0_control1;
-  private Pose point2;
-  private Pose point3;
-  private Pose point4;
+  private Pose point1;
+  private Pose point1_line0_control1;
 
   // Path chains
-  private Path startPointTODriveToIntake;
-  private Path DriveToIntakeTOpoint2;
-  private Path point2TOpoint3;
+  private Path startPointTOpoint1;
 
   public SingleScorePark(final Follower follower, HardwareMap hw)
     throws IOException {
     this.follower = follower;
 
-    pp = new TurtleTracerReader("SingleScorePark.turt", hw.appContext);
-    pp.onEvent("extractorDown", NamedCommands.getCommand("extractorDown"))
-      .onEvent("intakeOn", NamedCommands.getCommand("intakeOn"))
-      .onEvent("fire", NamedCommands.getCommand("fire"))
-      .onEvent("extractorUp", NamedCommands.getCommand("extractorUp"))
-      .onEvent("intakeOff", NamedCommands.getCommand("intakeOff"));
+    TurtleTracerReader pp = new TurtleTracerReader(
+      "SingleScorePark.turt",
+      hw.appContext
+    );
+    pp.onEvent("fire", NamedCommands.getCommand("fire"));
 
     tracker = new ProgressTracker(follower, null);
 
     // Load poses
     startPoint = pp.get("startPoint");
-    DriveToIntake = pp.get("DriveToIntake");
-    DriveToIntake_line0_control1 = pp.get("DriveToIntake_line0_control1");
-    point2 = pp.get("point2");
-    point3 = pp.get("point3");
-    point4 = pp.get("point4");
+    point1 = pp.get("point1");
+    point1_line0_control1 = pp.get("point1_line0_control1");
 
     follower.setPose(startPoint);
   }
 
   public void buildPaths() {
-    startPointTODriveToIntake = curve(
+    startPointTOpoint1 = curve(
       startPoint,
-      p.of(50.294, 49.706, 0.0),
-      DriveToIntake
-    ).linear(Math.toRadians(90), Math.toRadians(180));
-
-    DriveToIntakeTOpoint2 = line(DriveToIntake, point2).linear(
-      Math.toRadians(180),
-      Math.toRadians(180)
-    );
-
-    point2TOpoint3 = path(
-      line(point2, point3).facingPoint(p.of(60.442, 1.267, 0.0)),
-      line(point3, point4).facingPoint(p.of(60.442, 1.267, 0.0))
-    );
+      p.of(9.618, 35.759, 0.0),
+      point1
+    ).tangent();
   }
 
   public Command command() {
@@ -110,34 +90,7 @@ public class SingleScorePark {
           Commands.waitMs(500)
         )
       ),
-      Commands.instant(() -> {
-        tracker.clearPathEvents();
-        pp.registerLineEvents(tracker, 0, 0);
-        tracker.setCurrentPath(startPointTODriveToIntake);
-      }),
-      Groups.race(
-        PedroCommands.follow(follower, startPointTODriveToIntake),
-        Commands.infinite(() -> tracker.update())
-      ),
-      Commands.waitMs(2500),
-      PedroCommands.follow(follower, DriveToIntakeTOpoint2),
-      Groups.race(
-        Commands.waitMs(1000),
-        Groups.sequential(
-          Commands.waitMs(500),
-          Commands.instant(() -> {
-            tracker.registerEvent("extractorUp", 0.500);
-            tracker.executeEvent("extractorUp");
-          }),
-          Commands.waitMs(500),
-          Commands.instant(() -> {
-            tracker.registerEvent("intakeOff", 1.000);
-            tracker.executeEvent("intakeOff");
-          }),
-          Commands.waitMs(0)
-        )
-      ),
-      PedroCommands.follow(follower, point2TOpoint3)
+      PedroCommands.follow(follower, startPointTOpoint1)
     );
   }
 }

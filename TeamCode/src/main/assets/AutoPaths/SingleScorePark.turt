@@ -10,119 +10,31 @@
     "y": 8,
     "heading": "linear",
     "locked": false,
-    "startDeg": 90,
-    "endDeg": -90.90443402483027
+    "startDeg": 151.146515375906,
+    "endDeg": 86.10281251400897
   },
   "lines": [
     {
-      "id": "line-mwu8ynji-3ib695",
-      "name": "DriveToIntake",
+      "id": "mxifeajj-5z5zvl",
+      "name": "",
       "endPoint": {
-        "x": 15.642699370746115,
-        "y": 48.34660331321433,
-        "heading": "linear",
-        "startDeg": 90,
-        "endDeg": 180
+        "x": 13.874534480544497,
+        "y": 98.23616283549507,
+        "heading": "tangential",
+        "reverse": false
       },
       "controlPoints": [
         {
-          "x": 50.29411764705882,
-          "y": 49.705882352941174
+          "x": 9.618338256067807,
+          "y": 35.75882881725953
         }
       ],
-      "color": "#8CD6B8",
-      "eventMarkers": [
-        {
-          "id": "event-mx19vlsp-bsmx9e",
-          "name": "extractorDown",
-          "type": "parametric",
-          "position": 0,
-          "time": 2068,
-          "endTime": 2068,
-          "poseX": 42.76,
-          "poseY": 38.94,
-          "poseHeading": 0,
-          "lineIndex": 0
-        },
-        {
-          "id": "event-mx1aqpqa-je7c24",
-          "name": "intakeOn",
-          "type": "parametric",
-          "position": 0.84,
-          "time": 2068,
-          "endTime": 2068,
-          "poseX": 42.76,
-          "poseY": 38.94,
-          "poseHeading": 0,
-          "lineIndex": 0
-        }
-      ],
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": "",
-      "hidden": false
-    },
-    {
-      "id": "mx0l5v7q-zwxeo0",
-      "name": "",
-      "endPoint": {
-        "x": 21.0182696358866,
-        "y": 48.34660331321433,
-        "heading": "linear",
-        "startDeg": 180,
-        "endDeg": 180
-      },
-      "controlPoints": [],
-      "color": "#DA9585",
-      "eventMarkers": [],
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": "",
-      "hidden": false,
-      "isChain": false
-    },
-    {
-      "id": "mx9qop6y-ue4ayb",
-      "name": "",
-      "endPoint": {
-        "x": 60,
-        "y": 33.75407730833442,
-        "heading": "facingPoint",
-        "startDeg": 180,
-        "endDeg": 180,
-        "targetX": 60.442275587517656,
-        "targetY": 1.2667265956080733
-      },
-      "controlPoints": [],
-      "color": "#656CCB",
+      "color": "#BD95B9",
       "eventMarkers": [],
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
       "waitAfterName": ""
-    },
-    {
-      "id": "mx9qpmm1-x26rwo",
-      "name": "",
-      "endPoint": {
-        "x": 62.537691023500706,
-        "y": 134,
-        "heading": "facingPoint",
-        "reverse": false,
-        "targetX": 60.442275587517656,
-        "targetY": 1.2667265956080733
-      },
-      "controlPoints": [],
-      "color": "#BA86BA",
-      "eventMarkers": [],
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": "",
-      "isChain": true
     }
   ],
   "sequence": [
@@ -149,62 +61,7 @@
     },
     {
       "kind": "path",
-      "lineId": "line-mwu8ynji-3ib695"
-    },
-    {
-      "kind": "wait",
-      "id": "mx0oic08-bfvt26",
-      "name": "",
-      "durationMs": 2500,
-      "locked": false,
-      "eventMarkers": []
-    },
-    {
-      "kind": "path",
-      "lineId": "mx0l5v7q-zwxeo0",
-      "isChain": false
-    },
-    {
-      "kind": "wait",
-      "id": "mx9pa8ad-n8hx95",
-      "name": "",
-      "durationMs": 1000,
-      "locked": false,
-      "eventMarkers": [
-        {
-          "id": "event-mx9pa9jo-e6waa8",
-          "name": "extractorUp",
-          "type": "parametric",
-          "position": 0.5,
-          "time": 6259,
-          "endTime": 6259,
-          "poseX": 21.02,
-          "poseY": 48.35,
-          "poseHeading": 0,
-          "waitId": "mx9pa8ad-n8hx95"
-        },
-        {
-          "id": "event-mx9pafwx-164ucw",
-          "name": "intakeOff",
-          "type": "parametric",
-          "position": 1,
-          "time": 6259,
-          "endTime": 6259,
-          "poseX": 21.02,
-          "poseY": 48.35,
-          "poseHeading": 0,
-          "waitId": "mx9pa8ad-n8hx95"
-        }
-      ]
-    },
-    {
-      "kind": "path",
-      "lineId": "mx9qop6y-ue4ayb"
-    },
-    {
-      "kind": "path",
-      "lineId": "mx9qpmm1-x26rwo",
-      "isChain": true
+      "lineId": "mxifeajj-5z5zvl"
     }
   ],
   "shapes": [

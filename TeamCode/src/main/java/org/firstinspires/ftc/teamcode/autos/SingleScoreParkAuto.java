@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
  * configuration (Sloth doesn't reload asset files). Adding or removing paths, waits, turns or
  * markers, or moving a curve's control point: re-export SingleScorePark.java too.
  */
-@Autonomous(name = "Single Score Park", group = "Competition", preselectTeleOp = "TeleOp")
+@Autonomous(name = "3 Simple & Park Start:Up", group = "Competition", preselectTeleOp = "TeleOp")
 
 public class SingleScoreParkAuto extends TurtleTracerAuto {
     @Override
