@@ -1,0 +1,132 @@
+{
+  "version": "2.7.1",
+  "header": {
+    "info": "Created with Turtle Tracer",
+    "copyright": "Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.",
+    "link": "https://github.com/Mallen220/TurtleTracer"
+  },
+  "startPoint": {
+    "x": 9.618081417747526,
+    "y": 62.32130473866701,
+    "heading": "linear",
+    "locked": false,
+    "startDeg": 0,
+    "endDeg": 0,
+    "reverse": true
+  },
+  "lines": [
+    {
+      "id": "mxig50z4-bu87hs",
+      "name": "",
+      "endPoint": {
+        "x": 15.28,
+        "y": 62.32130473866701,
+        "heading": "tangential",
+        "reverse": false
+      },
+      "controlPoints": [],
+      "color": "#96589C",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "id": "mxig34yk-bj0cl8",
+      "name": "",
+      "endPoint": {
+        "x": 59.62308976499294,
+        "y": 24.856042121484535,
+        "heading": "constant",
+        "reverse": false,
+        "degrees": 0
+      },
+      "controlPoints": [
+        {
+          "x": 59.62308976499294,
+          "y": 6.1065879029151535
+        }
+      ],
+      "color": "#6B7CCB",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "isChain": true
+    }
+  ],
+  "sequence": [
+    {
+      "kind": "wait",
+      "id": "mx0ohmt4-18n6te",
+      "name": "",
+      "durationMs": 10000,
+      "locked": false,
+      "eventMarkers": []
+    },
+    {
+      "kind": "path",
+      "lineId": "mxig50z4-bu87hs"
+    },
+    {
+      "kind": "path",
+      "lineId": "mxig34yk-bj0cl8",
+      "isChain": true
+    }
+  ],
+  "shapes": [
+    {
+      "id": "biobuzz-hive-red",
+      "name": "HiveRedSide",
+      "vertices": [
+        {
+          "x": 46.5,
+          "y": 92
+        },
+        {
+          "x": 46.5,
+          "y": 52
+        },
+        {
+          "x": 49,
+          "y": 52
+        },
+        {
+          "x": 49,
+          "y": 92
+        }
+      ],
+      "color": "#3f3f3f",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    },
+    {
+      "id": "biobuzz-hive-blue",
+      "name": "HiveBlueSide",
+      "vertices": [
+        {
+          "x": 95,
+          "y": 92
+        },
+        {
+          "x": 95,
+          "y": 52
+        },
+        {
+          "x": 97.5,
+          "y": 52
+        },
+        {
+          "x": 97.5,
+          "y": 92
+        }
+      ],
+      "color": "#3f3f3f",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    }
+  ],
+  "extraData": {}
+}
