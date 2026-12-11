@@ -47,7 +47,6 @@ public class DoubleScoreStartUpPart1 {
   private Pose DriveToIntake_line0_control1;
   private Pose point2;
   private Pose point3;
-  private Pose point3_line2_control1;
 
   // Path chains
   private Path startPointTODriveToIntake;
@@ -61,6 +60,8 @@ public class DoubleScoreStartUpPart1 {
     pp = new TurtleTracerReader("DoubleScoreStartUpPart1.turt", hw.appContext);
     pp.onEvent("extractorDown", NamedCommands.getCommand("extractorDown"))
       .onEvent("intakeOn", NamedCommands.getCommand("intakeOn"))
+      .onEvent("extractorUp", NamedCommands.getCommand("extractorUp"))
+      .onEvent("intakeOff", NamedCommands.getCommand("intakeOff"))
       .onEvent("fire", NamedCommands.getCommand("fire"));
 
     tracker = new ProgressTracker(follower, null);
@@ -71,7 +72,6 @@ public class DoubleScoreStartUpPart1 {
     DriveToIntake_line0_control1 = pp.get("DriveToIntake_line0_control1");
     point2 = pp.get("point2");
     point3 = pp.get("point3");
-    point3_line2_control1 = pp.get("point3_line2_control1");
 
     follower.setPose(startPoint);
   }
@@ -88,7 +88,9 @@ public class DoubleScoreStartUpPart1 {
       Math.toRadians(180)
     );
 
-    point2TOpoint3 = curve(point2, p.of(63.437, 6.005, 0.0), point3).tangent();
+    point2TOpoint3 = line(point2, point3).facingPoint(
+      p.of(59.055, 58.593, 0.0)
+    );
   }
 
   public Command command() {
@@ -114,8 +116,18 @@ public class DoubleScoreStartUpPart1 {
         PedroCommands.follow(follower, startPointTODriveToIntake),
         Commands.infinite(() -> tracker.update())
       ),
-      PedroCommands.follow(follower, DriveToIntakeTOpoint2),
-      PedroCommands.follow(follower, point2TOpoint3)
+      Commands.waitMs(2700),
+      Commands.instant(() -> {
+        tracker.clearPathEvents();
+        pp.registerLineEvents(tracker, 1, 0);
+        tracker.setCurrentPath(DriveToIntakeTOpoint2);
+      }),
+      Groups.race(
+        PedroCommands.follow(follower, DriveToIntakeTOpoint2),
+        Commands.infinite(() -> tracker.update())
+      ),
+      PedroCommands.follow(follower, point2TOpoint3),
+      Commands.waitMs(500)
     );
   }
 }

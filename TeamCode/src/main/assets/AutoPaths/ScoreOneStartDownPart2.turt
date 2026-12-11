@@ -55,18 +55,6 @@
       "color": "#BB6DCB",
       "eventMarkers": [
         {
-          "id": "event-mx1a3yyg-mao8bm",
-          "name": "intakeOff",
-          "type": "parametric",
-          "position": 0.91,
-          "time": 16524,
-          "endTime": 16524,
-          "poseX": 49,
-          "poseY": 127.52,
-          "poseHeading": 0,
-          "lineIndex": 1
-        },
-        {
           "id": "event-mx1a4bys-gryoao",
           "name": "extractorUp",
           "type": "parametric",
@@ -119,7 +107,20 @@
       },
       "controlPoints": [],
       "color": "#8CD8CC",
-      "eventMarkers": [],
+      "eventMarkers": [
+        {
+          "id": "event-mxj4yiau-hiq46o",
+          "name": "intakeOff",
+          "type": "parametric",
+          "position": 0,
+          "time": 10530,
+          "endTime": 10530,
+          "poseX": 35.81,
+          "poseY": 120.89,
+          "poseHeading": 0,
+          "lineIndex": 3
+        }
+      ],
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
@@ -216,7 +217,8 @@
       "id": "mx0odhse-xh0olp",
       "name": "",
       "degrees": 0,
-      "locked": false
+      "locked": false,
+      "eventMarkers": []
     }
   ],
   "shapes": [

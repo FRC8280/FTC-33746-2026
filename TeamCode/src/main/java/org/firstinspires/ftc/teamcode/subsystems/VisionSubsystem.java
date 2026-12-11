@@ -74,7 +74,7 @@ public class VisionSubsystem implements Subsystem {
     /** The tags count as still while their center stays within this many degrees... */
     public static double TAG_STILL_DEG = 0.5;
     /** ...for this long. */
-    public static long TAG_STILL_MS = 750;
+    public static long TAG_STILL_MS = 250;
     /** Shoot anyway this long after the tag was confirmed, even if the tags never settle. */
     public static long TAG_STILL_TIMEOUT_MS = 15000;
 

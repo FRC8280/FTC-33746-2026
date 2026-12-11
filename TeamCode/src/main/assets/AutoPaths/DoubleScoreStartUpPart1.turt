@@ -11,15 +11,15 @@
     "heading": "linear",
     "locked": false,
     "startDeg": 90,
-    "endDeg": 100.27030052890825
+    "endDeg": 91.24139233857045
   },
   "lines": [
     {
       "id": "line-mwu8ynji-3ib695",
       "name": "DriveToIntake",
       "endPoint": {
-        "x": 15.666185107251657,
-        "y": 48.34660331321433,
+        "x": 14.26,
+        "y": 46.73,
         "heading": "linear",
         "startDeg": 90,
         "endDeg": 180
@@ -76,7 +76,32 @@
       },
       "controlPoints": [],
       "color": "#DAA7CA",
-      "eventMarkers": [],
+      "eventMarkers": [
+        {
+          "id": "event-mxj54xfg-0dtcr6",
+          "name": "extractorUp",
+          "type": "parametric",
+          "position": 0.58,
+          "time": 2820,
+          "endTime": 2820,
+          "poseX": 19.51,
+          "poseY": 48.35,
+          "poseHeading": 0,
+          "lineIndex": 1
+        },
+        {
+          "id": "event-mxj5560p-ae67ky",
+          "name": "intakeOff",
+          "type": "parametric",
+          "position": 0.83,
+          "time": 2820,
+          "endTime": 2820,
+          "poseX": 19.51,
+          "poseY": 48.35,
+          "poseHeading": 0,
+          "lineIndex": 1
+        }
+      ],
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
@@ -88,17 +113,14 @@
       "name": "",
       "endPoint": {
         "x": 60,
-        "y": 24.975215102093227,
-        "heading": "tangential",
+        "y": 15,
+        "heading": "facingPoint",
         "startDeg": 180,
-        "endDeg": 180
+        "endDeg": 180,
+        "targetX": 59.05534865801978,
+        "targetY": 58.5930396815205
       },
-      "controlPoints": [
-        {
-          "x": 63.43726724027225,
-          "y": 6.005265185565694
-        }
-      ],
+      "controlPoints": [],
       "color": "#5677D9",
       "eventMarkers": [],
       "waitBeforeMs": 0,
@@ -135,12 +157,26 @@
       "lineId": "line-mwu8ynji-3ib695"
     },
     {
+      "kind": "wait",
+      "id": "mxj5eog1-5mgmmn",
+      "name": "",
+      "durationMs": 2700,
+      "locked": false
+    },
+    {
       "kind": "path",
       "lineId": "mxiefzpu-n4awvj"
     },
     {
       "kind": "path",
       "lineId": "mxiednj8-xl0jxq"
+    },
+    {
+      "kind": "wait",
+      "id": "mxj5igho-l7bwgg",
+      "name": "",
+      "durationMs": 500,
+      "locked": false
     }
   ],
   "shapes": [

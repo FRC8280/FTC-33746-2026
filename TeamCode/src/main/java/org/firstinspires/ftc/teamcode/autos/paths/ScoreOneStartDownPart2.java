@@ -61,8 +61,8 @@ public class ScoreOneStartDownPart2 {
     this.follower = follower;
 
     pp = new TurtleTracerReader("ScoreOneStartDownPart2.turt", hw.appContext);
-    pp.onEvent("intakeOff", NamedCommands.getCommand("intakeOff"))
-      .onEvent("extractorUp", NamedCommands.getCommand("extractorUp"))
+    pp.onEvent("extractorUp", NamedCommands.getCommand("extractorUp"))
+      .onEvent("intakeOff", NamedCommands.getCommand("intakeOff"))
       .onEvent("extractorDown", NamedCommands.getCommand("extractorDown"))
       .onEvent("intakeOn", NamedCommands.getCommand("intakeOn"))
       .onEvent("fire", NamedCommands.getCommand("fire"));
@@ -152,7 +152,15 @@ public class ScoreOneStartDownPart2 {
           Commands.waitMs(1000)
         )
       ),
-      PedroCommands.follow(follower, point3TOpoint4),
+      Commands.instant(() -> {
+        tracker.clearPathEvents();
+        pp.registerLineEvents(tracker, 3, 0);
+        tracker.setCurrentPath(point3TOpoint4);
+      }),
+      Groups.race(
+        PedroCommands.follow(follower, point3TOpoint4),
+        Commands.infinite(() -> tracker.update())
+      ),
       Commands.instant(() -> {
         follower.hold(follower.pose().withHeading(0.000));
         follower.algorithm().reset();
