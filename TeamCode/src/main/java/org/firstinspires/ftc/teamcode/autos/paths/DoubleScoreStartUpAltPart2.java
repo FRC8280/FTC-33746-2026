@@ -49,16 +49,21 @@ public class DoubleScoreStartUpAltPart2 {
   private Pose point3;
   private Pose point4;
   private Pose point4_line3_control1;
+
   // Path chains
   private Path startPointTODriveToIntake;
   private Path DriveToIntakeTOpoint2;
   private Path point2TOpoint3;
   private Path point3TOpoint4;
+
   public DoubleScoreStartUpAltPart2(final Follower follower, HardwareMap hw)
     throws IOException {
     this.follower = follower;
 
-    pp = new TurtleTracerReader("DoubleScoreStartUpAltPart2.turt", hw.appContext);
+    pp = new TurtleTracerReader(
+      "DoubleScoreStartUpAltPart2.turt",
+      hw.appContext
+    );
     pp.onEvent("extractorDown", NamedCommands.getCommand("extractorDown"))
       .onEvent("intakeOn", NamedCommands.getCommand("intakeOn"))
       .onEvent("extractorUp", NamedCommands.getCommand("extractorUp"))
@@ -75,6 +80,7 @@ public class DoubleScoreStartUpAltPart2 {
     point3 = pp.get("point3");
     point4 = pp.get("point4");
     point4_line3_control1 = pp.get("point4_line3_control1");
+
     follower.setPose(startPoint);
   }
 

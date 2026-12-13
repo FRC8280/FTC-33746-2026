@@ -51,14 +51,14 @@ public class IntakeSubsystem implements Subsystem {
     // Servo positions, one set per servo so small differences between the two can be tuned out.
     // Tune them with the robot on blocks (2b. Intake Test) so the bar can't hit anything.
     // The right servo is reversed in code, so its numbers should land close to the left's.
-    public static double LEFT_UP = 0.15;
-    public static double LEFT_DOWN = 0.46;//0.5;
+    public static double LEFT_UP = 0.55;//0.13;
+    public static double LEFT_DOWN = 0.06;//0.42;
     /** Where pollen gets picked up and nectar doesn't. */
-    public static double LEFT_FILTER = 0.33;
+    public static double LEFT_FILTER = 0.25;//0.33;
 
-    public static double RIGHT_UP = 0.15;
-    public static double RIGHT_DOWN = 0.46;//0.5;
-    public static double RIGHT_FILTER = 0.33;
+    public static double RIGHT_UP = 0.5;//0.12;
+    public static double RIGHT_DOWN = 0.025;//0.42;
+    public static double RIGHT_FILTER = 0.25;//0.33;
 
     /**
      * While the roller pulls in and the bar is UP, each servo tilts this far toward DOWN, in servo

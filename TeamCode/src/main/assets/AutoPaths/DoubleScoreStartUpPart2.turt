@@ -67,7 +67,7 @@
       "name": "",
       "endPoint": {
         "x": 10.23,
-        "y": 10.92461795299859,
+        "y": 12.12,
         "heading": "constant",
         "reverse": false,
         "degrees": 270
@@ -78,7 +78,8 @@
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
+      "waitAfterName": "",
+      "hidden": false
     },
     {
       "id": "mxj5zo2w-dfap8w",

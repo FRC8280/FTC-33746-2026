@@ -57,7 +57,10 @@ public class DoubleScoreStartUp25Part1 {
     throws IOException {
     this.follower = follower;
 
-    pp = new TurtleTracerReader("DoubleScoreStartUp25Part1.turt", hw.appContext);
+    pp = new TurtleTracerReader(
+      "DoubleScoreStartUp25Part1.turt",
+      hw.appContext
+    );
     pp.onEvent("extractorDown", NamedCommands.getCommand("extractorDown"))
       .onEvent("intakeOn", NamedCommands.getCommand("intakeOn"))
       .onEvent("extractorUp", NamedCommands.getCommand("extractorUp"))
